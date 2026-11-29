@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/app/locale-link";
-import { LocalizedHeadingAccent } from "@/app/heading-accent";
+import { AccentCopy, Copy, useCopyEditing } from "@/app/copy-edit";
 import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 
 const pathways = [
@@ -17,6 +17,7 @@ const pathways = [
 export default function Home() {
   const locale = useLocale();
   const t = useLocalizedContent(locale);
+  const editing = useCopyEditing();
 
   return (
     <main className="community-home">
@@ -24,22 +25,26 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-lead">
             <div>
-              <h1 className="heading-primary hero-action-heading hero-action-heading-primary"><LocalizedHeadingAccent text={t("home.title", "Everything EV, in one place. {{accent}}")} accent={t("home.title_accent", "Finally.")} /></h1>
-              <p className="intro">{t("home.intro", "Amped Up Network is a focused home for EV owners to find real answers, capable local help, community knowledge, and practical next steps.")}</p>
+              <h1 className="heading-primary hero-action-heading hero-action-heading-primary"><AccentCopy titleKey="home.title" titleFallback="Everything EV, in one place. {{accent}}" accentKey="home.title_accent" accentFallback="Finally." /></h1>
+              <p className="intro"><Copy k="home.intro" fallback="Amped Up Network is a focused home for EV owners to find real answers, capable local help, community knowledge, and practical next steps." /></p>
             </div>
-            <Link className="hero-gift-note" href="/black-friday#gift-form">
-              <span className="eyebrow">Black Friday</span>
-              <strong>Gift the network</strong>
-              <span>90 days of membership, plus credit for a service or upgrade.</span>
-            </Link>
+            {editing ? <div className="hero-gift-note" aria-label="Gift the network">
+              <span className="eyebrow"><Copy k="home.gift_eyebrow" fallback="Black Friday" /></span>
+              <strong><Copy k="home.gift_title" fallback="Gift the network" /></strong>
+              <span><Copy k="home.gift_body" fallback="90 days of membership, plus credit for a service or upgrade." /></span>
+            </div> : <Link className="hero-gift-note" href="/black-friday#gift-form">
+              <span className="eyebrow"><Copy k="home.gift_eyebrow" fallback="Black Friday" /></span>
+              <strong><Copy k="home.gift_title" fallback="Gift the network" /></strong>
+              <span><Copy k="home.gift_body" fallback="90 days of membership, plus credit for a service or upgrade." /></span>
+            </Link>}
           </div>
           <div className="hero-support-path" aria-label={t("home.journey_title", "More than a directory. More than a store. More than a forum.")}>
-            <p>{t("home.journey_title", "More than a directory. More than a store. More than a forum.")}</p>
+            <p><Copy k="home.journey_title" fallback="More than a directory. More than a store. More than a forum." /></p>
             <ol>
-              <li><b>01</b><span>{t("home.journey_guided", "Find EV-capable mechanics, alignment shops, electricians, and aftermarket specialists that are hard to discover elsewhere.")}</span></li>
-              <li><b>02</b><span>{t("home.journey_community", "Get focused recommendations, training, products, and services instead of piecing together social media and web searches.")}</span></li>
-              <li><b>03</b><span>{t("home.journey_expert", "Ask a community built for EV ownership, where owners and experts share practical knowledge.")}</span></li>
-              <li><b>04</b><span>{t("home.journey_service", "Carry your vehicle, problem, purchase, and post history forward so every next step starts with context.")}</span></li>
+              <li><b>01</b><span><Copy k="home.journey_guided" fallback="Find EV-capable mechanics, alignment shops, electricians, and aftermarket specialists that are hard to discover elsewhere." /></span></li>
+              <li><b>02</b><span><Copy k="home.journey_community" fallback="Get focused recommendations, training, products, and services instead of piecing together social media and web searches." /></span></li>
+              <li><b>03</b><span><Copy k="home.journey_expert" fallback="Ask a community built for EV ownership, where owners and experts share practical knowledge." /></span></li>
+              <li><b>04</b><span><Copy k="home.journey_service" fallback="Carry your vehicle, problem, purchase, and post history forward so every next step starts with context." /></span></li>
             </ol>
           </div>
           <a className="hero-scroll-cue" href="#owner-journeys" aria-label="Explore owner journeys">
@@ -52,14 +57,14 @@ export default function Home() {
         </div>
       </section>
       <section className="home-pathways" id="owner-journeys"><div className="wrap">
-        <div className="home-section-heading home-pathways-heading"><h2>{t("home.paths_title", "Tell us where to start. We'll keep notes and guide you through next steps.")}</h2><p>{t("home.paths_intro", "Every journey connects your vehicle, questions, and progress to the next useful resource.")}</p></div>
-        <div className="home-pathway-grid">{pathways.map(([titleKey, title, introKey, intro, action, href]) => <article key={href}><h3>{t(titleKey, title)}</h3><p>{t(introKey, intro)}</p><Link href={href}>{action} <span aria-hidden="true">→</span></Link></article>)}</div>
+        <div className="home-section-heading home-pathways-heading"><h2><Copy k="home.paths_title" fallback="Tell us where to start. We'll keep notes and guide you through next steps." /></h2><p><Copy k="home.paths_intro" fallback="Every journey connects your vehicle, questions, and progress to the next useful resource." /></p></div>
+        <div className="home-pathway-grid">{pathways.map(([titleKey, title, introKey, intro, action, href]) => <article key={href}><h3><Copy k={titleKey} fallback={title} /></h3><p><Copy k={introKey} fallback={intro} /></p><Link href={href}><Copy k={`${titleKey}_action`} fallback={action} /> <span aria-hidden="true">→</span></Link></article>)}</div>
       </div></section>
       <section className="home-partner-invitation"><div className="wrap">
-        <p className="eyebrow">{t("home.partner_eyebrow", "Interested partners")}</p>
+        <p className="eyebrow"><Copy k="home.partner_eyebrow" fallback="Interested partners" /></p>
         <div className="home-partner-invitation-content">
-          <h2>{t("home.partner_title", "EV mechanic? Sparky? Wrap artist? Tint master?")}</h2>
-          <div><p>{t("home.partner_intro", "Want to join in on the fun? Sign up to be a network member today.")}</p><Link className="inline-cta" href="/partnership">{t("home.partner_action", "Become a network member")}</Link></div>
+          <h2><Copy k="home.partner_title" fallback="EV mechanic? Sparky? Wrap artist? Tint master?" /></h2>
+          <div><p><Copy k="home.partner_intro" fallback="Want to join in on the fun? Sign up to be a network member today." /></p><Link className="inline-cta" href="/partnership"><Copy k="home.partner_action" fallback="Become a network member" /></Link></div>
         </div>
       </div></section>
     </main>
