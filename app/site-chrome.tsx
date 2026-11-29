@@ -12,6 +12,7 @@ import {
 import { authRedirectUrl } from "@/lib/auth-redirect";
 import { CartIcon, MoonIcon, SunIcon, UserIcon } from "./icons";
 import { localePath, localePathname } from "@/lib/i18n";
+import { CopyEditProvider } from "@/app/copy-edit";
 import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 import { isGatedPath, safeReturnTo } from "@/lib/account-gate";
 import foundingPartnerLogo from "@/public/images/amped-up-electric-garage-logo.png";
@@ -52,6 +53,7 @@ export default function SiteChrome({
   const [messageTone, setMessageTone] = useState<"error" | "success">("error");
   const [submitting, setSubmitting] = useState(false);
   const [dark, setDark] = useState(false);
+  const [editingCopy, setEditingCopy] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
 
   useEffect(() => {
@@ -341,6 +343,11 @@ export default function SiteChrome({
                 <option value="es">ES</option>
               </select>
             </label>
+            {account?.isAdmin && (
+              <button className={editingCopy ? "copy-edit-toggle is-on" : "copy-edit-toggle"} type="button" onClick={() => setEditingCopy((value) => !value)}>
+                {editingCopy ? "Done editing" : "Edit copy"}
+              </button>
+            )}
             <button
               className="icon-button"
               type="button"
@@ -435,7 +442,7 @@ export default function SiteChrome({
           </div>
         </div>
       </header>
-      {children}
+      <CopyEditProvider editing={Boolean(account?.isAdmin && editingCopy)}>{children}</CopyEditProvider>
       <footer className="site-footer">
         <div className="wrap footer-content">
           <div>
