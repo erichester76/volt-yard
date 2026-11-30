@@ -5,7 +5,7 @@ import { Copy } from "@/app/copy-edit";
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
-type Upgrade = { slug: string; name: string; price_cents: number };
+type Upgrade = { slug: string; name: string; price_cents: number; is_featured: boolean };
 type Video = { slug: string; title: string };
 type Topic = { slug: string; title: string; score: number };
 
@@ -28,23 +28,25 @@ export function HomeTeasers() {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
-    void db.from("catalog_products").select("slug,name,price_cents,category:catalog_categories(slug)").eq("active", true).limit(80).then(({ data }) => {
-      const products = (data ?? []) as { slug: string; name: string; price_cents: number; category: { slug: string } | { slug: string }[] | null }[];
+    void db.from("catalog_products").select("slug,name,price_cents,is_featured,category:catalog_categories(slug)").eq("active", true).limit(80).then(({ data }) => {
+      const products = (data ?? []) as { slug: string; name: string; price_cents: number; is_featured: boolean; category: { slug: string } | { slug: string }[] | null }[];
       const upgradesOnly = products.filter((product) => {
         const category = Array.isArray(product.category) ? product.category[0] : product.category;
         return category?.slug !== "services";
       });
+      // Featured first, then existing ranking.
       const ranked = [...upgradesOnly].sort((a, b) => {
+        if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
         const aRank = topSellerSlugs.indexOf(a.slug);
         const bRank = topSellerSlugs.indexOf(b.slug);
         return (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank);
       });
-      setUpgrades(ranked.slice(0, 3).map(({ slug, name, price_cents }) => ({ slug, name, price_cents })));
+      setUpgrades(ranked.slice(0, 3).map(({ slug, name, price_cents, is_featured }) => ({ slug, name, price_cents, is_featured })));
     });
-    void db.from("resources").select("slug,title").eq("type", "video").eq("is_published", true).order("published_at", { ascending: false }).limit(3).then(({ data }) => {
+    void db.from("resources").select("slug,title").eq("type", "video").eq("is_published", true).order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(3).then(({ data }) => {
       setVideos((data ?? []) as Video[]);
     });
-    void db.from("community_topics").select("slug,title,score").in("moderation_state", ["published", "locked"]).order("score", { ascending: false }).order("last_activity_at", { ascending: false }).limit(3).then(({ data }) => {
+    void db.from("community_topics").select("slug,title,score").in("moderation_state", ["published", "locked"]).order("is_featured", { ascending: false }).order("score", { ascending: false }).order("last_activity_at", { ascending: false }).limit(3).then(({ data }) => {
       setTopics((data ?? []) as Topic[]);
     });
   }, []);
