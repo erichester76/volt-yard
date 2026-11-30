@@ -294,6 +294,12 @@ export default function SiteChrome({
               {t("chrome.nav.store", "Store")}
             </Link>
             <Link
+              href={localHref("/resources")}
+              onClick={() => setMenuOpen(false)}
+            >
+              {t("chrome.nav.resources", "Resources")}
+            </Link>
+            <Link
               href={localHref("/community")}
               onClick={() => setMenuOpen(false)}
             >
@@ -471,6 +477,9 @@ export default function SiteChrome({
             </Link>
             <Link href={localHref("/catalog")}>
               {t("chrome.nav.store", "Store")}
+            </Link>
+            <Link href={localHref("/resources")}>
+              {t("chrome.nav.resources", "Resources")}
             </Link>
             <a href="mailto:hello@ampedupgarage.com">
               {t("chrome.footer.contact", "Contact")}
