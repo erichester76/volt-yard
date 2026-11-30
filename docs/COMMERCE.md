@@ -36,6 +36,8 @@ Black Friday gift cards are a separate flow. Every card includes 90 days of memb
 
 ## Catalog Administration
 
+The public storefront is one catalog at `/catalog` with in-page Services and Upgrades filter tabs (`?view=services|upgrades`). The legacy `/services` and `/upgrades` routes remain as filtered entry points for existing links.
+
 Administrators manage categories and products at `/admin/catalog`. A product has a retail price, an installer payout no greater than the retail price, an optional required capability, and optional vehicle compatibility rows. Empty vehicle compatibility means the product is not vehicle-restricted; matching still honors any selected vehicle and partner constraints.
 
 Hide a product or category rather than relying on client-side visibility. Public catalog access is constrained by RLS to active products in active categories.

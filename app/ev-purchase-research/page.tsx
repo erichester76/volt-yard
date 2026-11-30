@@ -3,8 +3,8 @@ import Link from "@/app/locale-link";
 const paths = [
   ["Owner perspectives", "Compare real ownership experience, charging routines, and the trade-offs people discover after the purchase.", "Explore the community", "/community"],
   ["Practical guides", "Build a better question list with plain-language articles and tutorials for everyday EV ownership.", "Read guides and tutorials", "/journal"],
-  ["Pre-purchase inspection", "If an inspection service is available for your vehicle and area, start with the service catalog before you buy.", "Explore inspection services", "/services"],
-  ["New-owner essentials", "See available products and packages that can help make your first months of ownership easier.", "Explore owner essentials", "/upgrades"],
+  ["Pre-purchase inspection", "If an inspection service is available for your vehicle and area, start with the service catalog before you buy.", "Explore inspection services", "/catalog?view=services"],
+  ["New-owner essentials", "See available products and packages that can help make your first months of ownership easier.", "Explore owner essentials", "/catalog?view=upgrades"],
 ] as const;
 
 export default function EvPurchaseResearchPage() {
