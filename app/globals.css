@@ -1629,7 +1629,7 @@ footer button {
 .catalog-tabs a:hover { border-color: var(--orange); color: var(--orange); }
 .catalog-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .catalog-tools { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 18px; }
-.catalog-tools input { width: min(360px, 100%); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 11px; font: 14px "DM Sans", sans-serif; }
+.catalog-tools input, .catalog-tools select { width: min(360px, 100%); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 11px; font: 14px "DM Sans", sans-serif; }
 .catalog-tools p { margin: 0; color: var(--muted); }
 .catalog-more { margin: 18px 0 0; }
 .catalog-more button { border: 0; background: var(--button-secondary-background); color: var(--button-secondary-foreground); padding: 11px 14px; font: 600 12px "DM Sans", sans-serif; cursor: pointer; }
