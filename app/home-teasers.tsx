@@ -53,28 +53,21 @@ export function HomeTeasers() {
 
   return <section className="home-teasers" aria-label="What is happening on Amped Up">
     <div className="wrap">
-      <div className="home-section-heading home-pathways-heading">
-        <h2><Copy k="home.teasers_title" fallback="See what is already here." /></h2>
-        <p><Copy k="home.teasers_intro" fallback="A short look at upgrades, new videos, and the conversations owners are in." /></p>
-      </div>
       <div className="home-teaser-grid">
         {upgrades.length > 0 && <article>
-          <p className="eyebrow">Upgrades</p>
           <h3><Copy k="home.teasers_upgrades" fallback="Popular upgrades" /></h3>
           <ul>{upgrades.map((item) => <li key={item.slug}><Link href={`/upgrades?product=${encodeURIComponent(item.slug)}`}>{item.name}</Link><span>{money(item.price_cents)}</span></li>)}</ul>
-          <Link href="/upgrades">See the catalog <span aria-hidden="true">→</span></Link>
+          <Link className="home-teaser-more" href="/upgrades">See the catalog <span aria-hidden="true">→</span></Link>
         </article>}
         {videos.length > 0 && <article>
-          <p className="eyebrow">Learn</p>
           <h3><Copy k="home.teasers_videos" fallback="New videos" /></h3>
           <ul>{videos.map((item) => <li key={item.slug}><Link href={`/library/${item.slug}`}>{item.title}</Link></li>)}</ul>
-          <Link href="/tutorials">Watch tutorials <span aria-hidden="true">→</span></Link>
+          <Link className="home-teaser-more" href="/tutorials">Watch tutorials <span aria-hidden="true">→</span></Link>
         </article>}
         {topics.length > 0 && <article>
-          <p className="eyebrow">Community</p>
           <h3><Copy k="home.teasers_topics" fallback="Active conversations" /></h3>
           <ul>{topics.map((item) => <li key={item.slug}><Link href={`/community/${item.slug}`}>{item.title}</Link><span>{item.score}</span></li>)}</ul>
-          <Link href="/community">Join the forum <span aria-hidden="true">→</span></Link>
+          <Link className="home-teaser-more" href="/community">Join the forum <span aria-hidden="true">→</span></Link>
         </article>}
       </div>
     </div>
