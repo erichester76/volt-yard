@@ -33,3 +33,13 @@ test("resources hub copy is localized in the migration", () => {
     }
   }
 });
+
+test("resource cards are formatted as a styled grid, not a bare list", () => {
+  const css = read("app/globals.css");
+  assert.match(css, /\.resource-grid \{[\s\S]*display: grid;/);
+  assert.match(css, /\.resource-card \{[\s\S]*display: flex/);
+  assert.match(css, /\.resource-card \{[\s\S]*border: 1px solid var\(--line\)/);
+  assert.match(css, /\.resource-card > a \{[\s\S]*margin-top: auto/);
+  const mobile = css.slice(css.indexOf("(max-width: 700px)"));
+  assert.match(mobile, /\.resource-grid[^}]*grid-template-columns: 1fr/);
+});
