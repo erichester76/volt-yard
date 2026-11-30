@@ -2,7 +2,9 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import Link from "@/app/locale-link";
+import { Copy } from "@/app/copy-edit";
 import { Button } from "@/app/page-primitives";
+import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 import {
   createBrowserSupabaseClient,
   isSupabaseConfigured,
@@ -97,6 +99,7 @@ function directoryErrorMessage(error: DirectoryRpcError) {
 }
 
 export default function ShopsPage() {
+  const t = useLocalizedContent(useLocale());
   const [make, setMake] = useState("Any make");
   const [year, setYear] = useState("Any year");
   const [model, setModel] = useState("Any model");
@@ -453,22 +456,22 @@ export default function ShopsPage() {
     <main>
       <section className="hero shops-hero" id="top">
         <div className="wrap hero-grid">
-          <p className="eyebrow">Independent EV service network</p>
-          <h1 className="heading-primary">Find the right EV specialist.</h1>
-          <p className="intro">Search independent shops and service partners by location, vehicle, and capability.</p>
+          <p className="eyebrow"><Copy k="shops.eyebrow" fallback="Independent EV service network" /></p>
+          <h1 className="heading-primary"><Copy k="shops.title" fallback="Find the right EV specialist." /></h1>
+          <p className="intro"><Copy k="shops.intro" fallback="Search independent shops and service partners by location, vehicle, and capability." /></p>
           <section className="partner-search" aria-labelledby="shop-search-title">
-            <h2 className="sr-only" id="shop-search-title">Search EV service partners</h2>
+            <h2 className="sr-only" id="shop-search-title"><Copy k="shops.search_title" fallback="Search EV service partners" /></h2>
                 <form className="search" onSubmit={search}>
-               <label className="location-field">
-                 <span>Location</span>
-                  <input
+                <label className="location-field">
+                  <span><Copy k="shops.field_location" fallback="Location" /></span>
+                   <input
                     role="combobox"
-                   aria-label="Location"
-                   aria-autocomplete="list"
-                   aria-controls="location-suggestions"
-                   aria-expanded={suggestions.length > 0}
-                   aria-activedescendant={activeSuggestion >= 0 ? `location-suggestion-${activeSuggestion}` : undefined}
-                   placeholder="City, state, or ZIP"
+                    aria-label={t("shops.field_location", "Location")}
+                    aria-autocomplete="list"
+                    aria-controls="location-suggestions"
+                    aria-expanded={suggestions.length > 0}
+                    aria-activedescendant={activeSuggestion >= 0 ? `location-suggestion-${activeSuggestion}` : undefined}
+                    placeholder={t("shops.location_placeholder", "City, state, or ZIP")}
                    value={query}
                     onChange={(event) => { setQuery(event.target.value); setIsCurrentLocationQuery(false); setSelectedPlace(null); }}
                     onKeyDown={locationKeyDown}
@@ -483,13 +486,13 @@ export default function ShopsPage() {
                  {suggestions.length > 0 && <ul className="location-suggestions" id="location-suggestions" role="listbox" aria-label="Location suggestions">{suggestions.map((suggestion, index) => <li key={suggestion.placeId} id={`location-suggestion-${index}`} role="option" aria-selected={index === activeSuggestion}><button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => void selectPlace(suggestion)}>{suggestion.label}</button></li>)}</ul>}
                </label>
               <label>
-                <span>Year</span>
+                <span><Copy k="shops.field_year" fallback="Year" /></span>
                 <select
-                  aria-label="Model year"
+                  aria-label={t("shops.field_year", "Year")}
                   value={year}
                   onChange={(event) => setYear(event.target.value)}
                 >
-                  <option>Any year</option>
+                  <option value="Any year"><Copy k="shops.any_year" fallback="Any year" /></option>
                   {Array.from({ length: 20 }, (_, index) =>
                     String(new Date().getFullYear() - index),
                   ).map((item) => (
@@ -498,47 +501,47 @@ export default function ShopsPage() {
                 </select>
               </label>
               <label>
-                <span>Vehicle</span>
+                <span><Copy k="shops.field_make" fallback="Vehicle" /></span>
                 <select
-                  aria-label="Vehicle make"
+                  aria-label={t("shops.field_make", "Vehicle make")}
                   value={make}
                   onChange={(event) => setMake(event.target.value)}
                 >
                   {makeOptions.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>{item === "Any make" ? <Copy k="shops.any_make" fallback="Any make" /> : item}</option>
                   ))}
                 </select>
               </label>
               <label>
-                <span>Model</span>
+                 <span><Copy k="shops.field_model" fallback="Model" /></span>
                 <select
-                  aria-label="Vehicle model"
+                  aria-label={t("shops.field_model", "Vehicle model")}
                   value={model}
                   onChange={(event) => setModel(event.target.value)}
                   disabled={make === "Any make"}
                 >
-                  <option>Any model</option>
+                  <option value="Any model"><Copy k="shops.any_model" fallback="Any model" /></option>
                   {catalogModels.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>{item}</option>
                   ))}
                 </select>
               </label>
               <label>
-                <span>Capability</span>
+                <span><Copy k="shops.field_capability" fallback="Capability" /></span>
                 <select
-                  aria-label="Capability needed"
+                  aria-label={t("shops.field_capability", "Capability needed")}
                   value={capabilityId}
                   onChange={(event) => setCapabilityId(event.target.value)}
                 >
-                  <option value="">Any capability</option>
+                  <option value=""><Copy k="shops.any_capability" fallback="Any capability" /></option>
                   {capabilities.map((capability) => <option key={capability.id} value={capability.id}>{capability.name}</option>)}
                 </select>
               </label>
-              <label><span>Partner type</span><select value={partnerTypeId} onChange={(event) => setPartnerTypeId(event.target.value)}><option value="">Any partner type</option>{partnerTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
+              <label><span><Copy k="shops.field_partner_type" fallback="Partner type" /></span><select value={partnerTypeId} onChange={(event) => setPartnerTypeId(event.target.value)}><option value=""><Copy k="shops.any_partner_type" fallback="Any partner type" /></option>{partnerTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
               <label>
-                <span>Radius</span>
+                <span><Copy k="shops.field_radius" fallback="Radius" /></span>
                 <select
-                  aria-label="Search radius"
+                  aria-label={t("shops.field_radius", "Search radius")}
                   value={radius}
                   onChange={(event) => setRadius(Number(event.target.value))}
                 >
@@ -549,13 +552,13 @@ export default function ShopsPage() {
                   ))}
                 </select>
               </label>
-                    <Button className="hero-panel-action" type="submit" disabled={isGeocoding || isSelectingPlace}>
-                  {isGeocoding || isSelectingPlace ? "Finding location..." : <>Find a mechanic <span>→</span></>}
-                    </Button>
+                     <Button className="hero-panel-action" type="submit" disabled={isGeocoding || isSelectingPlace}>
+                  {isGeocoding || isSelectingPlace ? t("shops.finding_location", "Finding location...") : <><Copy k="shops.search_action" fallback="Find a mechanic" /> <span>→</span></>}
+                     </Button>
                 </form>
           </section>
           <p className="trust" role="status" aria-live="polite">
-            {locationStatus} · choose a radius that works for your trip
+            {locationStatus} · <Copy k="shops.trust_radius" fallback="choose a radius that works for your trip" />
           </p>
         </div>
       </section>
@@ -563,14 +566,14 @@ export default function ShopsPage() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">
-              {searched ? "Your matches" : "Nearby shops"}
+              {searched ? <Copy k="shops.results_matches" fallback="Your matches" /> : <Copy k="shops.results_nearby" fallback="Nearby shops" />}
             </p>
             <h2>
-               {nearbyShops.length} EV service partners near {locationLabel}
+               {nearbyShops.length} <Copy k="shops.results_count" fallback="EV service partners near" /> {locationLabel}
             </h2>
           </div>
           <label className="filter">
-            <span className="sr-only">Search radius</span>
+            <span className="sr-only">{t("shops.field_radius", "Search radius")}</span>
             <select
               aria-label="Search radius"
               value={radius}
@@ -596,7 +599,7 @@ export default function ShopsPage() {
                 className="filter"
                 onClick={() => setReloadDirectory((version) => version + 1)}
               >
-                Retry
+                <Copy k="shops.retry" fallback="Retry" />
               </button>
             </>
           )}
@@ -607,7 +610,7 @@ export default function ShopsPage() {
             const services = cardItems(shop.services);
             const certifications = cardItems(shop.certifications);
             const years = shop.modelYears.length
-              ? `${Math.min(...shop.modelYears)}-${Math.max(...shop.modelYears)} models`
+              ? `${Math.min(...shop.modelYears)}-${Math.max(...shop.modelYears)} ${t("shops.models", "models")}`
               : null;
             const website = externalWebsite(shop.website);
             return (
@@ -634,20 +637,20 @@ export default function ShopsPage() {
                     </p>
                   </div>
                 </div>
-                {shop.rating !== null && shop.reviews > 0 && (
+                     {shop.rating !== null && shop.reviews > 0 && (
                   <div className="rating">
                     <strong>{shop.rating.toFixed(1)}</strong> <span>★★★★★</span>{" "}
                     <small>
-                      {shop.reviews} review{shop.reviews === 1 ? "" : "s"}
+                      {shop.reviews} {t("shops.reviews", "reviews")}
                     </small>
                   </div>
                 )}
                 {shop.note && <p className="shop-note">{shop.note}</p>}
-                {shop.serviceTerritory && <p className="shop-years">Serves {shop.serviceTerritory}</p>}
-                {years && <p className="shop-years">Supports {years}</p>}
+                {shop.serviceTerritory && <p className="shop-years"><Copy k="shops.serves" fallback="Serves" /> {shop.serviceTerritory}</p>}
+                {years && <p className="shop-years"><Copy k="shops.supports" fallback="Supports" /> {years}</p>}
                 {makes.length > 0 && (
                   <p className="shop-makes">
-                    Works on {makes.slice(0, 2).join(" · ")}
+                    <Copy k="shops.works_on" fallback="Works on" /> {makes.slice(0, 2).join(" · ")}
                     {makes.length > 2 ? ` +${makes.length - 2}` : ""}
                   </p>
                 )}
@@ -656,7 +659,7 @@ export default function ShopsPage() {
                     {services.length > 0 && (
                       <div className="card-group card-group--services">
                         <span className="card-group-label">
-                          Services <b>{services.length}</b>
+                          <Copy k="shops.card_services" fallback="Services" /> <b>{services.length}</b>
                         </span>
                         <span>
                           {services.slice(0, 2).join(" · ")}
@@ -669,7 +672,7 @@ export default function ShopsPage() {
                     {certifications.length > 0 && (
                       <div className="card-group card-group--credentials">
                         <span className="card-group-label">
-                          Credentials <b>{certifications.length}</b>
+                          <Copy k="shops.card_credentials" fallback="Credentials" /> <b>{certifications.length}</b>
                         </span>
                         <span>
                           {certifications.slice(0, 2).join(" · ")}
@@ -692,8 +695,7 @@ export default function ShopsPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Website <span aria-hidden="true">↗</span>
-                      </a>
+                        <Copy k="shops.website" fallback="Website" /> <span aria-hidden="true">↗</span>                      </a>
                     )}
                     {shop.phone && (
                       <a href={`tel:${shop.phone}`}>{shop.phone}</a>
@@ -705,7 +707,7 @@ export default function ShopsPage() {
                   </div>
                 )}
                 <Link className="view" href={`/shops/${shop.id}`}>
-                  View shop <span>↗</span>
+                  <Copy k="shops.view_shop" fallback="View shop" /> <span>↗</span>
                 </Link>
               </article>
             );
@@ -714,7 +716,7 @@ export default function ShopsPage() {
         {!nearbyShops.length &&
           directoryStatus !== "Loading live shop listings..." && (
             <div className="empty">
-              <p>No live shops match this search.</p>
+              <p><Copy k="shops.empty" fallback="No live shops match this search." /></p>
               <button
                 onClick={() => {
                   setMake("Any make");
@@ -724,11 +726,11 @@ export default function ShopsPage() {
                   setPartnerTypeId("");
                 }}
               >
-                Clear filters
+                <Copy k="shops.clear_filters" fallback="Clear filters" />
               </button>
               {directoryLoaded && radius < 200 && (
                 <button type="button" onClick={() => setRadius(200)}>
-                  Search within 200 miles
+                  <Copy k="shops.widen_search" fallback="Search within 200 miles" />
                 </button>
               )}
             </div>

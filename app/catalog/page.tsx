@@ -4,7 +4,9 @@ import Link from "@/app/locale-link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Copy } from "@/app/copy-edit";
 import { requestAccount } from "@/lib/account-gate";
+import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import { ActionLink, Button, PageHeader } from "@/app/page-primitives";
 
@@ -28,12 +30,13 @@ function DetailCopy({ value }: { value: string }) {
   })}</>;
 }
 
-function compatibilityLabel(product: Product) {
+function compatibilityLabel(product: Product, t: (key: string, fallback: string) => string) {
   const compatibility = product.product_vehicle_compatibility.map((row) => row.vehicle && `${row.vehicle.model_year} ${row.vehicle.make} ${row.vehicle.model}`).filter(Boolean);
-  return compatibility.length ? `Compatible: ${compatibility.join(", ")}` : "Compatible with eligible EVs";
+  return compatibility.length ? `${t("catalog.compatible", "Compatible")}: ${compatibility.join(", ")}` : t("catalog.compatible_any", "Compatible with eligible EVs");
 }
 
 export default function CatalogPage({ section = "all" }: { section?: CatalogSection }) {
+  const t = useLocalizedContent(useLocale());
   const [products, setProducts] = useState<Product[]>([]);
   const [message, setMessage] = useState("");
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
@@ -144,21 +147,21 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   }, [searchParams, sectionProducts]);
 
   return <main className="commerce wrap">
-    <PageHeader className="commerce-head" eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} actions={<ActionLink variant="secondary" href="/pricing">Explore membership and pricing</ActionLink>} />
-    <nav className="catalog-tabs" aria-label="Store sections">
-      <Link href="/catalog" aria-current={view === "all" ? "page" : undefined}>Everything</Link>
-      <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}>Services</Link>
-      <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}>Upgrades</Link>
+    <PageHeader className="commerce-head" eyebrow={<Copy k={`catalog.${view}.eyebrow`} fallback={copy.eyebrow} />} title={<Copy k={`catalog.${view}.title`} fallback={copy.title} />} intro={<Copy k={`catalog.${view}.intro`} fallback={copy.intro} />} actions={<ActionLink variant="secondary" href="/pricing">{t("catalog.membership_action", "Explore membership and pricing")}</ActionLink>} />
+    <nav className="catalog-tabs" aria-label={t("catalog.tabs_label", "Store sections")}>
+      <Link href="/catalog" aria-current={view === "all" ? "page" : undefined}><Copy k="catalog.tab_all" fallback="Everything" /></Link>
+      <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}><Copy k="catalog.tab_services" fallback="Services" /></Link>
+      <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}><Copy k="catalog.tab_upgrades" fallback="Upgrades" /></Link>
     </nav>
     {message && <p className="form-message">{message}</p>}
     <div className="catalog-tools">
-      <label>Search<input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store"} /></label>
-      {garage.length > 0 && <label>Vehicle<select value={vehicleFilterId} onChange={(event) => { setVehicleFilterId(event.target.value); setVisibleCount(24); }}><option value="">All vehicles</option>{garage.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.model_year} {vehicle.make} {vehicle.model}</option>)}</select></label>}
-      <label>Sort<select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="name">Name</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select></label>
-      <p>{filteredProducts.length} {view === "services" ? "services" : view === "upgrades" ? "upgrades" : "items"}</p>
+      <label><Copy k="catalog.search_label" fallback="Search" /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={t(`catalog.search_placeholder_${view}`, view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store")} /></label>
+      {garage.length > 0 && <label><Copy k="catalog.vehicle_label" fallback="Vehicle" /><select value={vehicleFilterId} onChange={(event) => { setVehicleFilterId(event.target.value); setVisibleCount(24); }}><option value="">{t("catalog.all_vehicles", "All vehicles")}</option>{garage.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.model_year} {vehicle.make} {vehicle.model}</option>)}</select></label>}
+      <label><Copy k="catalog.sort_label" fallback="Sort" /><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="name">{t("catalog.sort_name", "Name")}</option><option value="price-asc">{t("catalog.sort_price_asc", "Price: low to high")}</option><option value="price-desc">{t("catalog.sort_price_desc", "Price: high to low")}</option></select></label>
+      <p>{filteredProducts.length} {t(`catalog.count_${view}`, view === "services" ? "services" : view === "upgrades" ? "upgrades" : "items")}</p>
     </div>
     <section className="catalog-grid">{visibleProducts.map((product) => {
-      const categoryLabel = product.category?.slug === "services" ? "Services" : "Upgrades";
+      const categoryLabel = product.category?.slug === "services" ? t("catalog.badge_services", "Services") : t("catalog.badge_upgrades", "Upgrades");
       const detailId = `catalog-product-${product.id}-details`;
       const preview = product.catalog_product_images.find((image) => image.url);
       const fitLabels = [...new Set(product.product_vehicle_compatibility.map((row) => row.vehicle && `${row.vehicle.model_year} ${row.vehicle.make} ${row.vehicle.model}`).filter(Boolean) as string[])];
@@ -168,28 +171,28 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
           <p className="eyebrow">{categoryLabel}</p>
           <h2>{product.name}</h2>
           <p>{product.description}</p>
-          {fitLabels.length > 0 && <p className="catalog-card-fit" aria-label="Vehicle compatibility">{fitLabels.slice(0, 3).map((label) => <span key={label}>{label}</span>)}{fitLabels.length > 3 && <span>+{fitLabels.length - 3} more</span>}</p>}
-          <span>View details</span>
+          {fitLabels.length > 0 && <p className="catalog-card-fit" aria-label={t("catalog.fit_label", "Vehicle compatibility")}>{fitLabels.slice(0, 3).map((label) => <span key={label}>{label}</span>)}{fitLabels.length > 3 && <span>+{fitLabels.length - 3} {t("catalog.more", "more")}</span>}</p>}
+          <span>{t("catalog.view_details", "View details")}</span>
         </button>
-        <footer><strong>{money(product.price_cents)}</strong><Button onClick={() => add(product.id)}>Add to cart</Button></footer>
+        <footer><strong>{money(product.price_cents)}</strong><Button onClick={() => add(product.id)}>{t("catalog.add_to_cart", "Add to cart")}</Button></footer>
       </article>;
-    })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? "Nothing matches that search." : vehicleFilterId ? "Nothing in this view is listed as compatible with that vehicle. Try All vehicles." : copy.empty}</p>}</section>
-    {visibleProducts.length < filteredProducts.length && <p className="catalog-more"><button type="button" onClick={() => setVisibleCount((count) => count + 24)}>Show more</button></p>}
+    })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? t("catalog.no_matches", "Nothing matches that search.") : vehicleFilterId ? t("catalog.no_vehicle_matches", "Nothing in this view is listed as compatible with that vehicle. Try All vehicles.") : <Copy k={`catalog.${view}.empty`} fallback={copy.empty} />}</p>}</section>
+    {visibleProducts.length < filteredProducts.length && <p className="catalog-more"><button type="button" onClick={() => setVisibleCount((count) => count + 24)}>{t("catalog.show_more", "Show more")}</button></p>}
     {expandedProduct && <div className="modal-backdrop" role="presentation" onClick={closeProduct}>
       <section className="catalog-detail-dialog" id={`catalog-product-${expandedProduct.id}-details`} role="dialog" aria-modal="true" aria-labelledby={`catalog-product-${expandedProduct.id}-title`} onClick={(event) => event.stopPropagation()}>
-        <button className="close" type="button" aria-label="Close product details" onClick={closeProduct}>×</button>
+        <button className="close" type="button" aria-label={t("catalog.close_details", "Close product details")} onClick={closeProduct}>×</button>
         <div className="catalog-detail-layout">
           <div className="catalog-gallery" aria-label={`${expandedProduct.name} images`}>
             {selectedImage && <Image src={selectedImage.url!} alt={selectedImage.alt_text} width={1200} height={900} unoptimized />}
             {gallery.length > 1 && <div className="catalog-gallery-thumbs">{gallery.map((image) => <button className={image.id === selectedImage?.id ? "is-selected" : undefined} type="button" key={image.id} aria-label={image.alt_text} aria-pressed={image.id === selectedImage?.id} onClick={() => setSelectedImageId(image.id)}><Image src={image.url!} alt="" width={160} height={120} unoptimized /></button>)}</div>}
           </div>
           <div className="catalog-detail-copy">
-            <p className="eyebrow">{expandedProduct.category?.slug === "services" ? "Services" : "Upgrades"}</p>
+            <p className="eyebrow">{expandedProduct.category?.slug === "services" ? t("catalog.badge_services", "Services") : t("catalog.badge_upgrades", "Upgrades")}</p>
             <h2 id={`catalog-product-${expandedProduct.id}-title`}>{expandedProduct.name}</h2>
             <p>{expandedProduct.description}</p>
             {expandedProduct.long_description && <DetailCopy value={expandedProduct.long_description} />}
-            <small>{compatibilityLabel(expandedProduct)}</small>
-            <footer><strong>{money(expandedProduct.price_cents)}</strong><Button onClick={() => add(expandedProduct.id)}>Add to cart</Button></footer>
+            <small>{compatibilityLabel(expandedProduct, t)}</small>
+            <footer><strong>{money(expandedProduct.price_cents)}</strong><Button onClick={() => add(expandedProduct.id)}>{t("catalog.add_to_cart", "Add to cart")}</Button></footer>
           </div>
         </div>
       </section>

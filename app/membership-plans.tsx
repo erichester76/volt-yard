@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HeadingAccent } from "@/app/heading-accent";
+import { AccentCopy, Copy } from "@/app/copy-edit";
 import { ActionLink, Button, PageHeader } from "@/app/page-primitives";
 import { requestAccount } from "@/lib/account-gate";
+import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 const tiers = [
@@ -13,6 +14,7 @@ const tiers = [
 ];
 
 export default function MembershipPlans({ management = false }: { management?: boolean }) {
+  const t = useLocalizedContent(useLocale());
   const [tier, setTier] = useState("free");
   const [message, setMessage] = useState("");
   const [checkingOut, setCheckingOut] = useState(false);
@@ -58,5 +60,5 @@ export default function MembershipPlans({ management = false }: { management?: b
     }
   }
 
-  return <main className="content-page wrap membership"><PageHeader className="content-head" eyebrow={management ? "Membership" : "Membership plans"} title={management ? <><HeadingAccent>Manage</HeadingAccent> your membership.</> : <><HeadingAccent>Choose</HeadingAccent> the help you need.</>} intro="Keep your issue history in one place, join the community, and get the support you need." actions={management ? <><ActionLink variant="secondary" href="/issues">My issues</ActionLink>{tier !== "free" ? <><Button variant="secondary" disabled={checkingOut} onClick={() => requestMembership("/api/membership/portal")}>Manage membership</Button><Button variant="secondary" disabled={checkingOut} onClick={() => { if (window.confirm("Cancel at the end of the current billing period?")) void requestMembership("/api/membership/cancel"); }}>Cancel membership</Button></> : null}</> : <ActionLink variant="secondary" href="/membership">Manage membership</ActionLink>} /><p className="directory-status" role="status">{message}</p><section className="tier-grid">{tiers.map((item) => <article className={tier === item.key ? "tier-card active" : "tier-card"} key={item.key}><p className="eyebrow">{item.name}</p><h2>{item.price}</h2><p>{item.copy}</p>{item.key === "free" ? <span>{tier === "free" ? "Current baseline" : "Included with every account"}</span> : <Button disabled={checkingOut || tier === item.key} onClick={() => requestMembership("/api/membership/checkout", { tier: item.key })}>{tier === item.key ? "Current tier" : checkingOut ? "Opening Stripe..." : `Choose ${item.name}`}</Button>}</article>)}</section></main>;
+  return <main className="content-page wrap membership"><PageHeader className="content-head" eyebrow={management ? <Copy k="pricing.manage_eyebrow" fallback="Membership" /> : <Copy k="pricing.eyebrow" fallback="Membership plans" />} title={management ? <AccentCopy titleKey="pricing.manage_title" titleFallback="{{accent}} your membership." accentKey="pricing.manage_accent" accentFallback="Manage" /> : <AccentCopy titleKey="pricing.title" titleFallback="{{accent}} the help you need." accentKey="pricing.accent" accentFallback="Choose" />} intro={<Copy k="pricing.intro" fallback="Keep your issue history in one place, join the community, and get the support you need." />} actions={management ? <><ActionLink variant="secondary" href="/issues">{t("pricing.my_issues", "My issues")}</ActionLink>{tier !== "free" ? <><Button variant="secondary" disabled={checkingOut} onClick={() => requestMembership("/api/membership/portal")}>{t("pricing.manage_action", "Manage membership")}</Button><Button variant="secondary" disabled={checkingOut} onClick={() => { if (window.confirm(t("pricing.cancel_confirm", "Cancel at the end of the current billing period?"))) void requestMembership("/api/membership/cancel"); }}>{t("pricing.cancel_action", "Cancel membership")}</Button></> : null}</> : <ActionLink variant="secondary" href="/membership">{t("pricing.manage_action", "Manage membership")}</ActionLink>} /><p className="directory-status" role="status">{message}</p><section className="tier-grid">{tiers.map((item) => <article className={tier === item.key ? "tier-card active" : "tier-card"} key={item.key}><p className="eyebrow">{t(`pricing.tier_${item.key}_name`, item.name)}</p><h2>{item.price}</h2><p><Copy k={`pricing.tier_${item.key}_copy`} fallback={item.copy} /></p>{item.key === "free" ? <span>{tier === "free" ? t("pricing.current_baseline", "Current baseline") : t("pricing.included", "Included with every account")}</span> : <Button disabled={checkingOut || tier === item.key} onClick={() => requestMembership("/api/membership/checkout", { tier: item.key })}>{tier === item.key ? t("pricing.current_tier", "Current tier") : checkingOut ? t("pricing.opening_stripe", "Opening Stripe...") : `${t("pricing.choose", "Choose")} ${t(`pricing.tier_${item.key}_name`, item.name)}`}</Button>}</article>)}</section></main>;
 }

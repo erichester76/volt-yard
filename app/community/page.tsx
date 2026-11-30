@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/app/locale-link";
+import { Copy } from "@/app/copy-edit";
 import { requestAccount } from "@/lib/account-gate";
 import { FormEvent, useEffect, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase";
 import { Button, PageHeader } from "@/app/page-primitives";
+import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 
 type Category = {
   id: string;
@@ -75,6 +77,7 @@ const authorBadges = (
 };
 
 export default function CommunityPage() {
+  const t = useLocalizedContent(useLocale());
   const [topics, setTopics] = useState<Topic[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [authors, setAuthors] = useState<Record<string, Author>>({});
@@ -187,27 +190,27 @@ export default function CommunityPage() {
     : topics;
   return (
     <main className="content-page wrap">
-      <PageHeader className="content-head community-head" eyebrow="Amped Up Network community" title="Ask owners who have been there." intro="Compare notes, learn what is normal, and know when it is time to bring in a specialist." actions={<Button
+      <PageHeader className="content-head community-head" eyebrow={<Copy k="community.eyebrow" fallback="Amped Up Network community" />} title={<Copy k="community.title" fallback="Ask owners who have been there." />} intro={<Copy k="community.intro" fallback="Compare notes, learn what is normal, and know when it is time to bring in a specialist." />} actions={<Button
           onClick={() => void startQuestion()}
           aria-expanded={showForm}
         >
-          Ask the community
+          <Copy k="community.ask_action" fallback="Ask the community" />
         </Button>} />
       {showForm && (
         <form className="community-form" onSubmit={publish}>
           <label>
-            Question title
+            <Copy k="community.form_title" fallback="Question title" />
             <input
               required
               minLength={8}
               maxLength={180}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="What are you trying to solve?"
+              placeholder={t("community.form_title_placeholder", "What are you trying to solve?")}
             />
           </label>
           <label>
-            Category
+            <Copy k="community.form_category" fallback="Category" />
             <select
               required
               value={categoryId}
@@ -221,27 +224,27 @@ export default function CommunityPage() {
             </select>
           </label>
           <label>
-            Details
+            <Copy k="community.form_details" fallback="Details" />
             <textarea
               required
               minLength={20}
               maxLength={10000}
               value={body}
               onChange={(event) => setBody(event.target.value)}
-              placeholder="Include your vehicle, symptoms, and what you have already checked."
+              placeholder={t("community.form_details_placeholder", "Include your vehicle, symptoms, and what you have already checked.")}
             />
           </label>
-          <Button type="submit">Submit question</Button>
+          <Button type="submit"><Copy k="community.form_submit" fallback="Submit question" /></Button>
         </form>
       )}
       <div className="community-toolbar">
         <label>
-          Filter topics
+          <Copy k="community.filter_label" fallback="Filter topics" />
           <select
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           >
-            <option value="">All categories</option>
+            <option value="">{t("community.all_categories", "All categories")}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -249,14 +252,14 @@ export default function CommunityPage() {
             ))}
           </select>
         </label>
-        <span>{visibleTopics.length} discussions</span>
+        <span>{visibleTopics.length} {t("community.discussions", "discussions")}</span>
       </div>
       <p className="directory-status" aria-live="polite">
         {status}
       </p>
       <section
         className="community-category-list"
-        aria-label="Community discussions"
+        aria-label={t("community.category_list", "Community discussions")}
       >
         {categories
           .filter((category) => !filter || category.id === filter)
@@ -268,7 +271,7 @@ export default function CommunityPage() {
               <section className="community-category" key={category.id}>
                 <header>
                   <div>
-                    <p className="eyebrow">{categoryTopics.length} topics</p>
+                    <p className="eyebrow">{categoryTopics.length} {t("community.topics", "topics")}</p>
                     <h2>{category.name}</h2>
                     {category.description && <p>{category.description}</p>}
                   </div>
@@ -279,9 +282,9 @@ export default function CommunityPage() {
                       <article className="discussion-row" key={topic.id}>
                         <div className="discussion-row-main">
                           <div className="discussion-labels">
-                            {topic.is_pinned && <span>Pinned</span>}
+                            {topic.is_pinned && <span>{t("community.pinned", "Pinned")}</span>}
                             {topic.moderation_state === "locked" && (
-                              <span>Closed</span>
+                              <span>{t("community.closed", "Closed")}</span>
                             )}
                           </div>
                           <h3>
@@ -290,37 +293,37 @@ export default function CommunityPage() {
                             </Link>
                           </h3>
                           <p>
-                            Started by {authorName(topic.author_id, authors)}
+                            <Copy k="community.started_by" fallback="Started by" /> {authorName(topic.author_id, authors)}
                             {authorBadges(topic.author_id, authors)} ·{" "}
                             {shortDate(topic.created_at)}
                           </p>
                         </div>
                         <dl className="discussion-stats">
                           <div>
-                            <dt>Score</dt>
+                            <dt>{t("community.score", "Score")}</dt>
                             <dd>
                               {topic.score >= 0 ? "+" : ""}
                               {topic.score}
                             </dd>
                           </div>
                           <div>
-                            <dt>Activity</dt>
+                            <dt>{t("community.activity", "Activity")}</dt>
                             <dd>{shortDate(topic.last_activity_at)}</dd>
                           </div>
                         </dl>
                         <Link
                           className="discussion-open"
                           href={`/community/${topic.slug}`}
-                          aria-label={`Open discussion: ${topic.title}`}
+                          aria-label={`${t("community.open_discussion", "Open discussion")}: ${topic.title}`}
                         >
-                          Open
+                          {t("community.open", "Open")}
                         </Link>
                       </article>
                     ))}
                   </div>
                 ) : (
                   <p className="empty-copy">
-                    No discussions in this category yet.
+                    <Copy k="community.empty_category" fallback="No discussions in this category yet." />
                   </p>
                 )}
               </section>
