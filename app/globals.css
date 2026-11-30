@@ -1483,15 +1483,17 @@ footer button {
 .home-pathway-grid h3 { margin: 0 0 12px; color: var(--orange); font-size: 22px; }
 .home-pathway-grid p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .home-pathway-grid a { margin-top: auto; color: var(--ink); font-size: 13px; font-weight: 700; }
-.home-teasers { padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
-.home-teaser-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; }
+.home-teasers { padding: 24px 0 26px; background: var(--hero); color: var(--hero-ink); border-top: 4px solid var(--orange); }
+.home-teaser-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px; }
 .home-teaser-grid article { display: flex; flex-direction: column; }
 .home-teaser-grid h3 { margin: 0 0 12px; color: var(--orange); font: 500 11px "DM Mono", monospace; letter-spacing: 0.11em; text-transform: uppercase; }
 .home-teaser-grid ul { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .home-teaser-grid li { display: flex; justify-content: space-between; gap: 12px; }
-.home-teaser-grid li a { color: var(--ink); font-weight: 700; text-decoration: none; }
-.home-teaser-grid li span { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.home-teaser-more { margin-top: auto; color: var(--ink); font-size: 13px; font-weight: 700; }
+.home-teaser-grid li a { color: var(--hero-ink); font-weight: 700; text-decoration: none; }
+.home-teaser-grid li a:hover { color: var(--acid); }
+.home-teaser-grid li span { color: var(--line); font-size: 13px; white-space: nowrap; }
+.home-teaser-more { margin-top: auto; color: var(--acid); font-size: 13px; font-weight: 700; }
+.home-teaser-more:hover { color: var(--orange); }
 .home-partner-invitation { padding: 58px 0 64px; background: var(--acid); color: var(--acid-ink); }
 .home-partner-invitation .eyebrow { color: var(--orange); }
 .home-partner-invitation-content { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .7fr); gap: 42px; align-items: end; }
