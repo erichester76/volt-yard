@@ -42,6 +42,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   const [visibleCount, setVisibleCount] = useState(24);
   const [garage, setGarage] = useState<GarageVehicle[]>([]);
   const [vehicleFilterId, setVehicleFilterId] = useState("");
+  const [sort, setSort] = useState<"name" | "price-asc" | "price-desc">("name");
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -124,7 +125,8 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
     if (!vehicleFilterId) return true;
     return !product.product_vehicle_compatibility.length || product.product_vehicle_compatibility.some((row) => row.vehicle?.id === vehicleFilterId);
   });
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const sortedProducts = [...filteredProducts].sort((left, right) => sort === "price-asc" ? left.price_cents - right.price_cents : sort === "price-desc" ? right.price_cents - left.price_cents : left.name.localeCompare(right.name));
+  const visibleProducts = sortedProducts.slice(0, visibleCount);
   const expandedProduct = sectionProducts.find((product) => product.id === expandedProductId) ?? null;
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
   const selectedImage = gallery.find((image) => image.id === selectedImageId) ?? gallery[0];
@@ -152,18 +154,21 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
     <div className="catalog-tools">
       <label>Search<input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store"} /></label>
       {garage.length > 0 && <label>Vehicle<select value={vehicleFilterId} onChange={(event) => { setVehicleFilterId(event.target.value); setVisibleCount(24); }}><option value="">All vehicles</option>{garage.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.model_year} {vehicle.make} {vehicle.model}</option>)}</select></label>}
+      <label>Sort<select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="name">Name</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select></label>
       <p>{filteredProducts.length} {view === "services" ? "services" : view === "upgrades" ? "upgrades" : "items"}</p>
     </div>
     <section className="catalog-grid">{visibleProducts.map((product) => {
       const categoryLabel = product.category?.slug === "services" ? "Services" : "Upgrades";
       const detailId = `catalog-product-${product.id}-details`;
       const preview = product.catalog_product_images.find((image) => image.url);
+      const fitLabels = [...new Set(product.product_vehicle_compatibility.map((row) => row.vehicle && `${row.vehicle.model_year} ${row.vehicle.make} ${row.vehicle.model}`).filter(Boolean) as string[])];
       return <article className="catalog-card" key={product.id}>
         <button className="catalog-card-open" type="button" aria-haspopup="dialog" aria-controls={detailId} onClick={() => openProduct(product)}>
           {preview && <Image src={preview.url!} alt="" width={640} height={360} unoptimized />}
           <p className="eyebrow">{categoryLabel}</p>
           <h2>{product.name}</h2>
           <p>{product.description}</p>
+          {fitLabels.length > 0 && <p className="catalog-card-fit" aria-label="Vehicle compatibility">{fitLabels.slice(0, 3).map((label) => <span key={label}>{label}</span>)}{fitLabels.length > 3 && <span>+{fitLabels.length - 3} more</span>}</p>}
           <span>View details</span>
         </button>
         <footer><strong>{money(product.price_cents)}</strong><Button onClick={() => add(product.id)}>Add to cart</Button></footer>
