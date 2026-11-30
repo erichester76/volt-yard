@@ -42,6 +42,8 @@ Administrators manage categories and products at `/admin/catalog`. A product has
 
 Hide a product or category rather than relying on client-side visibility. Public catalog access is constrained by RLS to active products in active categories.
 
+The imported EVOffer and Ohmmu product photos were loaded from the vendor storefronts with `node --env-file=.env.local scripts/import-product-images.mjs` (bounded to three images per product, JPEG/PNG/WebP up to 10 MB, stored in the private `catalog-product-images` bucket). The script is idempotent and skips products that already have images.
+
 ## Important Constraints
 
 - Checkout requests require a unique 16-128 character URL-safe `Idempotency-Key`. Reusing a key for the same user returns the existing order rather than creating another one.
