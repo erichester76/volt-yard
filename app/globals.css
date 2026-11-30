@@ -1628,7 +1628,9 @@ footer button {
 .catalog-tabs a { padding: 9px 16px; border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
 .catalog-tabs a:hover { border-color: var(--orange); color: var(--orange); }
 .catalog-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.catalog-tools { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 18px; }
+.catalog-tools { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 18px; flex-wrap: wrap; }
+.catalog-card-fit { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.catalog-card-fit span { padding: 3px 9px; border: 1px solid var(--line); color: var(--muted); font: 500 11px "DM Mono", monospace; letter-spacing: 0.06em; }
 .catalog-tools input, .catalog-tools select { width: min(360px, 100%); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 11px; font: 14px "DM Sans", sans-serif; }
 .catalog-tools p { margin: 0; color: var(--muted); }
 .catalog-more { margin: 18px 0 0; }
