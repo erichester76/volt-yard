@@ -40,6 +40,6 @@ export function CatalogTeaser({ title, intro, compact = false, dense = false }: 
         </Link>))}
       </div>
     </div>
-    <p className="catalog-teaser-more"><Link href="/upgrades">Click here to see it all</Link></p>
+    <p className="catalog-teaser-more"><Link href="/catalog">Click here to see it all</Link></p>
   </section>;
 }

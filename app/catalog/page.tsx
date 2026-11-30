@@ -33,7 +33,6 @@ function compatibilityLabel(product: Product) {
 }
 
 export default function CatalogPage({ section = "all" }: { section?: CatalogSection }) {
-  const copy = sectionCopy[section];
   const [products, setProducts] = useState<Product[]>([]);
   const [message, setMessage] = useState("");
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
@@ -43,6 +42,9 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+  const viewParam = searchParams.get("view");
+  const view: CatalogSection = viewParam === "services" || viewParam === "upgrades" ? viewParam : section;
+  const copy = sectionCopy[view];
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -101,11 +103,10 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
     if (!error) window.dispatchEvent(new Event("volt-yard-cart-updated"));
   }
 
-  const sectionProducts = products.filter((product) => section === "all" || (section === "services" ? product.category?.slug === "services" : product.category?.slug !== "services"));
+  const sectionProducts = products.filter((product) => view === "all" || (view === "services" ? product.category?.slug === "services" : product.category?.slug !== "services"));
   const normalizedQuery = query.trim().toLowerCase();
   const filteredProducts = sectionProducts.filter((product) => !normalizedQuery || `${product.name} ${product.description}`.toLowerCase().includes(normalizedQuery));
   const visibleProducts = filteredProducts.slice(0, visibleCount);
-  const alternateSection = section === "services" ? { href: "/upgrades", label: "Browse upgrades" } : section === "upgrades" ? { href: "/services", label: "Browse services" } : null;
   const expandedProduct = sectionProducts.find((product) => product.id === expandedProductId) ?? null;
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
   const selectedImage = gallery.find((image) => image.id === selectedImageId) ?? gallery[0];
@@ -123,11 +124,16 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   }, [searchParams, sectionProducts]);
 
   return <main className="commerce wrap">
-    <PageHeader className="commerce-head" eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} actions={<><ActionLink variant="secondary" href="/pricing">Explore membership and pricing</ActionLink>{alternateSection && <ActionLink variant="secondary" href={alternateSection.href}>{alternateSection.label}</ActionLink>}</>} />
+    <PageHeader className="commerce-head" eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} actions={<ActionLink variant="secondary" href="/pricing">Explore membership and pricing</ActionLink>} />
+    <nav className="catalog-tabs" aria-label="Store sections">
+      <Link href="/catalog" aria-current={view === "all" ? "page" : undefined}>Everything</Link>
+      <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}>Services</Link>
+      <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}>Upgrades</Link>
+    </nav>
     {message && <p className="form-message">{message}</p>}
     <div className="catalog-tools">
-      <label>Search<input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={section === "services" ? "Search services" : "Search upgrades"} /></label>
-      <p>{filteredProducts.length} {section === "services" ? "services" : "upgrades"}</p>
+      <label>Search<input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store"} /></label>
+      <p>{filteredProducts.length} {view === "services" ? "services" : view === "upgrades" ? "upgrades" : "items"}</p>
     </div>
     <section className="catalog-grid">{visibleProducts.map((product) => {
       const categoryLabel = product.category?.slug === "services" ? "Services" : "Upgrades";
@@ -145,7 +151,6 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
       </article>;
     })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? "Nothing matches that search." : copy.empty}</p>}</section>
     {visibleProducts.length < filteredProducts.length && <p className="catalog-more"><button type="button" onClick={() => setVisibleCount((count) => count + 24)}>Show more</button></p>}
-    {alternateSection && <p className="catalog-section-link">Looking for something else? <Link href={alternateSection.href}>{alternateSection.label}</Link>.</p>}
     {expandedProduct && <div className="modal-backdrop" role="presentation" onClick={closeProduct}>
       <section className="catalog-detail-dialog" id={`catalog-product-${expandedProduct.id}-details`} role="dialog" aria-modal="true" aria-labelledby={`catalog-product-${expandedProduct.id}-title`} onClick={(event) => event.stopPropagation()}>
         <button className="close" type="button" aria-label="Close product details" onClick={closeProduct}>×</button>

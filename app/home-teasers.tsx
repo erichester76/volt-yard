@@ -56,8 +56,8 @@ export function HomeTeasers() {
       <div className="home-teaser-grid">
         {upgrades.length > 0 && <article>
           <h3><Copy k="home.teasers_upgrades" fallback="Popular upgrades" /></h3>
-          <ul>{upgrades.map((item) => <li key={item.slug}><Link href={`/upgrades?product=${encodeURIComponent(item.slug)}`}>{item.name}</Link><span>{money(item.price_cents)}</span></li>)}</ul>
-          <Link className="home-teaser-more" href="/upgrades">See the catalog <span aria-hidden="true">→</span></Link>
+          <ul>{upgrades.map((item) => <li key={item.slug}><Link href={`/catalog?view=upgrades&product=${encodeURIComponent(item.slug)}`}>{item.name}</Link><span>{money(item.price_cents)}</span></li>)}</ul>
+          <Link className="home-teaser-more" href="/catalog">See the catalog <span aria-hidden="true">→</span></Link>
         </article>}
         {videos.length > 0 && <article>
           <h3><Copy k="home.teasers_videos" fallback="New videos" /></h3>

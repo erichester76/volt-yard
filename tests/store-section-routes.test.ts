@@ -19,8 +19,9 @@ test("catalog sections retain the secure cart flow and make membership discovera
   assert.match(catalog, /product\.category\?\.slug === "services"/);
   assert.match(catalog, /requestAccount\("sign-up"\)/);
   assert.match(catalog, /Explore membership and pricing/);
-  assert.match(catalog, /href: "\/upgrades"/);
-  assert.match(catalog, /href: "\/services"/);
+  assert.match(catalog, /\/catalog\?view=services/);
+  assert.match(catalog, /\/catalog\?view=upgrades/);
+  assert.match(catalog, /aria-current=\{view === "all" \? "page" : undefined\}/);
 });
 
 test("pricing describes discounts as future benefits, not active ones", () => {
@@ -29,10 +30,11 @@ test("pricing describes discounts as future benefits, not active ones", () => {
   assert.doesNotMatch(plans, /active member discounts/i);
 });
 
-test("chrome exposes services and upgrades while pricing stays in onboarding", () => {
-  assert.match(read("app/page.tsx"), /"\/upgrades"/);
+test("chrome exposes the unified store while pricing stays in onboarding", () => {
+  assert.match(read("app/page.tsx"), /\/catalog\?view=upgrades/);
   const chrome = read("app/site-chrome.tsx");
-  assert.match(chrome, /localHref\("\/services"\)/);
-  assert.match(chrome, /localHref\("\/upgrades"\)/);
+  assert.match(chrome, /localHref\("\/catalog"\)/);
+  assert.doesNotMatch(chrome, /localHref\("\/services"\)/);
+  assert.doesNotMatch(chrome, /localHref\("\/upgrades"\)/);
   assert.doesNotMatch(chrome, /localHref\("\/pricing"\)/);
 });

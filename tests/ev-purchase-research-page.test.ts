@@ -13,8 +13,8 @@ test("purchase research sends prospective owners to real current resources", () 
   assert.match(page, /New-owner essentials/);
   assert.match(page, /"\/community"/);
   assert.match(page, /"\/journal"/);
-  assert.match(page, /"\/services"/);
-  assert.match(page, /"\/upgrades"/);
+  assert.match(page, /\/catalog\?view=services/);
+  assert.match(page, /\/catalog\?view=upgrades/);
 });
 
 test("purchase research does not present unbuilt vehicle reviews as available", () => {
