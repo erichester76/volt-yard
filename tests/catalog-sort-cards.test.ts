@@ -17,6 +17,6 @@ test("catalog sorts by name and price", () => {
 test("catalog cards show vehicle compatibility chips", () => {
   assert.match(catalog, /catalog-card-fit/);
   assert.match(catalog, /fitLabels\.slice\(0, 3\)/);
-  assert.match(catalog, /\+\{fitLabels\.length - 3\} more<\/span>/);
+  assert.match(catalog, /\+\{fitLabels\.length - 3\} \{t\("catalog\.more", "more"\)\}/);
   assert.match(css, /\.catalog-card-fit \{/);
 });
