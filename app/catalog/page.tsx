@@ -10,7 +10,8 @@ import { ActionLink, Button, PageHeader } from "@/app/page-primitives";
 
 type CatalogSection = "all" | "services" | "upgrades";
 type ProductImage = { id: string; storage_path: string; alt_text: string; sort_order: number; url?: string };
-type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { make: string; model: string; model_year: number } | null }[] };
+type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { id: string; make: string; model: string; model_year: number } | null }[] };
+type GarageVehicle = { id: string; make: string; model: string; model_year: number };
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
 const sectionCopy = {
@@ -39,6 +40,8 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(24);
+  const [garage, setGarage] = useState<GarageVehicle[]>([]);
+  const [vehicleFilterId, setVehicleFilterId] = useState("");
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -49,7 +52,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
-    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(make,model,model_year))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
+    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(id,make,model,model_year))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
       if (error) return setMessage("Services and upgrades are temporarily unavailable.");
       const signedProducts = await Promise.all((data ?? []).map(async (product) => ({
         ...product,
@@ -63,6 +66,17 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
         })),
       })));
       setProducts(signedProducts as unknown as Product[]);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const db = createBrowserSupabaseClient();
+    void db.auth.getUser().then(({ data: auth }) => {
+      if (!auth.user) return;
+      void db.from("profile_vehicles").select("vehicle:vehicle_catalog(id,make,model,model_year)").eq("owner_id", auth.user.id).order("created_at").then(({ data }) => {
+        setGarage(((data ?? []) as { vehicle: GarageVehicle | GarageVehicle[] | null }[]).map((row) => (Array.isArray(row.vehicle) ? row.vehicle[0] : row.vehicle)).filter(Boolean) as GarageVehicle[]);
+      });
     });
   }, []);
 
@@ -105,7 +119,11 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
 
   const sectionProducts = products.filter((product) => view === "all" || (view === "services" ? product.category?.slug === "services" : product.category?.slug !== "services"));
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredProducts = sectionProducts.filter((product) => !normalizedQuery || `${product.name} ${product.description}`.toLowerCase().includes(normalizedQuery));
+  const filteredProducts = sectionProducts.filter((product) => {
+    if (normalizedQuery && !`${product.name} ${product.description}`.toLowerCase().includes(normalizedQuery)) return false;
+    if (!vehicleFilterId) return true;
+    return !product.product_vehicle_compatibility.length || product.product_vehicle_compatibility.some((row) => row.vehicle?.id === vehicleFilterId);
+  });
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const expandedProduct = sectionProducts.find((product) => product.id === expandedProductId) ?? null;
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
@@ -133,6 +151,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
     {message && <p className="form-message">{message}</p>}
     <div className="catalog-tools">
       <label>Search<input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store"} /></label>
+      {garage.length > 0 && <label>Vehicle<select value={vehicleFilterId} onChange={(event) => { setVehicleFilterId(event.target.value); setVisibleCount(24); }}><option value="">All vehicles</option>{garage.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.model_year} {vehicle.make} {vehicle.model}</option>)}</select></label>}
       <p>{filteredProducts.length} {view === "services" ? "services" : view === "upgrades" ? "upgrades" : "items"}</p>
     </div>
     <section className="catalog-grid">{visibleProducts.map((product) => {
@@ -149,7 +168,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
         </button>
         <footer><strong>{money(product.price_cents)}</strong><Button onClick={() => add(product.id)}>Add to cart</Button></footer>
       </article>;
-    })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? "Nothing matches that search." : copy.empty}</p>}</section>
+    })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? "Nothing matches that search." : vehicleFilterId ? "Nothing in this view is listed as compatible with that vehicle. Try All vehicles." : copy.empty}</p>}</section>
     {visibleProducts.length < filteredProducts.length && <p className="catalog-more"><button type="button" onClick={() => setVisibleCount((count) => count + 24)}>Show more</button></p>}
     {expandedProduct && <div className="modal-backdrop" role="presentation" onClick={closeProduct}>
       <section className="catalog-detail-dialog" id={`catalog-product-${expandedProduct.id}-details`} role="dialog" aria-modal="true" aria-labelledby={`catalog-product-${expandedProduct.id}-title`} onClick={(event) => event.stopPropagation()}>
