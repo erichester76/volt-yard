@@ -1483,7 +1483,7 @@ footer button {
 .home-pathway-grid h3 { margin: 0 0 12px; color: var(--orange); font-size: 22px; }
 .home-pathway-grid p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .home-pathway-grid a { margin-top: auto; color: var(--ink); font-size: 13px; font-weight: 700; }
-.home-teasers { padding: 8px 0 64px; }
+.home-teasers { padding: 64px 0 8px; }
 .home-teaser-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .home-teaser-grid article { display: flex; flex-direction: column; min-height: 220px; padding: 22px; border-top: 4px solid var(--orange); background: var(--surface); }
 .home-teaser-grid h3 { margin: 0 0 14px; font-size: 22px; }
