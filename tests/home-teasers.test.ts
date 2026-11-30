@@ -7,6 +7,7 @@ const teasers = readFileSync(new URL("../app/home-teasers.tsx", import.meta.url)
 
 test("home peeks at upgrades, videos, and active conversations", () => {
   assert.match(home, /<HomeTeasers \/>/);
+  assert.ok(home.indexOf("<HomeTeasers />") < home.indexOf('className="home-pathways"'), "teasers should precede the journey cards");
   assert.match(teasers, /eq\("type", "video"\)/);
   assert.match(teasers, /moderation_state", \["published", "locked"\]/);
   assert.match(teasers, /href=\{`\/upgrades\?product=/);

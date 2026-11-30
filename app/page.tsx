@@ -57,11 +57,11 @@ export default function Home() {
           </a>
         </div>
       </section>
+      <HomeTeasers />
       <section className="home-pathways" id="owner-journeys"><div className="wrap">
         <div className="home-section-heading home-pathways-heading"><h2><Copy k="home.paths_title" fallback="Tell us where to start. We'll keep notes and guide you through next steps." /></h2><p><Copy k="home.paths_intro" fallback="Every journey connects your vehicle, questions, and progress to the next useful resource." /></p></div>
         <div className="home-pathway-grid">{pathways.map(([titleKey, title, introKey, intro, action, href]) => <article key={href}><h3><Copy k={titleKey} fallback={title} /></h3><p><Copy k={introKey} fallback={intro} /></p><Link href={href}><Copy k={`${titleKey}_action`} fallback={action} /> <span aria-hidden="true">→</span></Link></article>)}</div>
       </div></section>
-      <HomeTeasers />
       <section className="home-partner-invitation"><div className="wrap">
         <p className="eyebrow"><Copy k="home.partner_eyebrow" fallback="Interested partners" /></p>
         <div className="home-partner-invitation-content">
