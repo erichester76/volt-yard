@@ -8,11 +8,11 @@ import { Copy } from "@/app/copy-edit";
 import { requestAccount } from "@/lib/account-gate";
 import { useLocale, useLocalizedContent } from "@/lib/localized-content";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
-import { ActionLink, Button, PageHeader } from "@/app/page-primitives";
+import { ActionLink, Button } from "@/app/page-primitives";
 
 type CatalogSection = "all" | "services" | "upgrades";
 type ProductImage = { id: string; storage_path: string; alt_text: string; sort_order: number; url?: string };
-type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { id: string; make: string; model: string; model_year: number } | null }[] };
+type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; is_featured: boolean; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { id: string; make: string; model: string; model_year: number } | null }[] };
 type GarageVehicle = { id: string; make: string; model: string; model_year: number };
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
@@ -38,6 +38,7 @@ function compatibilityLabel(product: Product, t: (key: string, fallback: string)
 export default function CatalogPage({ section = "all" }: { section?: CatalogSection }) {
   const t = useLocalizedContent(useLocale());
   const [products, setProducts] = useState<Product[]>([]);
+const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [message, setMessage] = useState("");
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
@@ -56,7 +57,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
-    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(id,make,model,model_year))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
+    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,is_featured,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(id,make,model,model_year))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
       if (error) return setMessage("Services and upgrades are temporarily unavailable.");
       const signedProducts = await Promise.all((data ?? []).map(async (product) => ({
         ...product,
@@ -70,6 +71,7 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
         })),
       })));
       setProducts(signedProducts as unknown as Product[]);
+setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Product[]);
     });
   }, []);
 
@@ -147,12 +149,30 @@ export default function CatalogPage({ section = "all" }: { section?: CatalogSect
   }, [searchParams, sectionProducts]);
 
   return <main className="commerce wrap">
-    <PageHeader className="commerce-head" eyebrow={<Copy k={`catalog.${view}.eyebrow`} fallback={copy.eyebrow} />} title={<Copy k={`catalog.${view}.title`} fallback={copy.title} />} intro={<Copy k={`catalog.${view}.intro`} fallback={copy.intro} />} actions={<ActionLink variant="secondary" href="/pricing">{t("catalog.membership_action", "Explore membership and pricing")}</ActionLink>} />
     <nav className="catalog-tabs" aria-label={t("catalog.tabs_label", "Store sections")}>
       <Link href="/catalog" aria-current={view === "all" ? "page" : undefined}><Copy k="catalog.tab_all" fallback="Everything" /></Link>
       <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}><Copy k="catalog.tab_services" fallback="Services" /></Link>
       <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}><Copy k="catalog.tab_upgrades" fallback="Upgrades" /></Link>
     </nav>
+    {featuredProducts.length > 0 && (
+      <section className="featured-products">
+        {featuredProducts.map((product) => {
+          const preview = product.catalog_product_images.find((image) => image.url);
+          return (
+            <article className="catalog-card" key={product.id}>
+              <button className="catalog-card-open" type="button" aria-haspopup="dialog" aria-controls={`catalog-product-${product.id}-details`} onClick={() => openProduct(product)}>
+                {preview && <Image src={preview.url!} alt="" width={640} height={360} unoptimized />}
+                <p className="eyebrow">{product.category?.slug === "services" ? t("catalog.badge_services", "Services") : t("catalog.badge_upgrades", "Upgrades")}</p>
+                <h2>{product.name}</h2>
+                <p>{product.description}</p>
+                <span>{t("catalog.view_details", "View details")}</span>
+              </button>
+              <footer><strong>{money(product.price_cents)}</strong><Button onClick={() => add(product.id)}>{t("catalog.add_to_cart", "Add to cart")}</Button></footer>
+            </article>
+          );
+        })}
+      </section>
+    )}
     {message && <p className="form-message">{message}</p>}
     <div className="catalog-tools">
       <label><Copy k="catalog.search_label" fallback="Search" /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(24); }} placeholder={t(`catalog.search_placeholder_${view}`, view === "services" ? "Search services" : view === "upgrades" ? "Search upgrades" : "Search the store")} /></label>

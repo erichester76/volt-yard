@@ -29,6 +29,7 @@ type Product = {
   price_cents: number;
   installer_payout_cents: number;
   active: boolean;
+  is_featured: boolean;
   required_capability_id: string | null;
   product_vehicle_compatibility: { vehicle_id: string }[];
 };
@@ -43,6 +44,7 @@ type ItemForm = {
   price: string;
   payout: string;
   active: boolean;
+  is_featured: boolean;
   required_capability_id: string;
   vehicle_ids: string[];
 };
@@ -57,6 +59,7 @@ const blankItem = (): ItemForm => ({
   price: "",
   payout: "",
   active: true,
+  is_featured: false,
   required_capability_id: "",
   vehicle_ids: [],
 });
@@ -121,7 +124,7 @@ export default function AdminCatalogPage() {
       db
         .from("catalog_products")
         .select(
-          "id,name,slug,description,long_description,category_id,price_cents,installer_payout_cents,active,required_capability_id,product_vehicle_compatibility(vehicle_id)",
+          "id,name,slug,description,long_description,category_id,price_cents,installer_payout_cents,active,is_featured,required_capability_id,product_vehicle_compatibility(vehicle_id)",
         )
         .order("name"),
     ]);
@@ -178,6 +181,7 @@ export default function AdminCatalogPage() {
       price: (product.price_cents / 100).toFixed(2),
       payout: (product.installer_payout_cents / 100).toFixed(2),
       active: product.active,
+      is_featured: product.is_featured,
       required_capability_id: product.required_capability_id ?? "",
       vehicle_ids: product.product_vehicle_compatibility.map(
         (row) => row.vehicle_id,
@@ -254,6 +258,7 @@ export default function AdminCatalogPage() {
       price_cents,
       installer_payout_cents,
       active: item.active,
+      is_featured: item.is_featured,
       required_capability_id: item.required_capability_id || null,
     };
     const result = item.id
@@ -424,7 +429,15 @@ export default function AdminCatalogPage() {
                   {entry.active ? "" : " (inactive)"}
                 </option>
               ))}
-            </select>
+             </select>
+             <label>
+               Featured
+               <input
+                 type="checkbox"
+                 checked={item.is_featured}
+                 onChange={(event) => setItem({ ...item, is_featured: event.target.checked })}
+               />
+             </label>
           </label>
           <label>
             Description
@@ -482,7 +495,15 @@ export default function AdminCatalogPage() {
             >
               <option value="">Any partner capability</option>
               {capabilities.map((capability) => <option key={capability.id} value={capability.id}>{capability.name}</option>)}
-            </select>
+             </select>
+             <label>
+               Featured
+               <input
+                 type="checkbox"
+                 checked={item.is_featured}
+                 onChange={(event) => setItem({ ...item, is_featured: event.target.checked })}
+               />
+             </label>
           </label>
           <label className="checkbox-label">
             <input
@@ -493,6 +514,16 @@ export default function AdminCatalogPage() {
               }
             />{" "}
             Available in the storefront
+          </label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={item.is_featured}
+              onChange={(event) =>
+                setItem({ ...item, is_featured: event.target.checked })
+              }
+            />{" "}
+            Featured in teasers and the store page
           </label>
           <fieldset>
             <legend>
