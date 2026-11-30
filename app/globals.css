@@ -1426,6 +1426,12 @@ footer button {
 .reading > p,
 .topic-card > p:not(.eyebrow),
 .replies article p { color: var(--muted); line-height: 1.6; }
+.resource-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.resource-card { display: flex; flex-direction: column; padding: 22px; border: 1px solid var(--line); background: var(--surface); }
+.resource-card .eyebrow { margin-bottom: 14px; color: var(--orange); }
+.resource-card h2 { margin: 0 0 12px; font-size: 22px; }
+.resource-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.resource-card > a { margin-top: auto; padding-top: 18px; color: var(--ink); font-size: 13px; font-weight: 700; }
 .inline-cta,
 .community-form button,
 .topic-card > button,
@@ -1809,8 +1815,8 @@ footer button {
 .partnership-standards .partnership-seal-row { justify-content: center; margin-bottom: 18px; }
 .partnership-standards .partnership-seal-row > div { color: var(--ink); }
 .partnership-standards .partnership-story-note { max-width: 760px; margin-left: auto; margin-right: auto; color: var(--muted); text-align: center; }
-@media (max-width: 960px) { .hero-lead, .hero-support-path ol, .home-pathway-grid, .home-teaser-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-lead { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .hero-support-path ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }.home-pathway-grid, .home-teaser-grid, .purchase-research-grid, .partnership-level-grid, .partnership-commercial-grid, .partnership-offering-grid, .partnership-standards-grid, .partnership-story-layout, .partnership-story-layout-reverse { grid-template-columns: 1fr; }.home-pathway-grid article { min-height: 170px; }.home-partner-invitation-content, .partnership-fit .wrap, .partnership-handoff .wrap { grid-template-columns: 1fr; gap: 24px; }.partnership-story-layout { gap: 32px; }.partnership-story-layout-reverse .partnership-story-copy { justify-self: start; }.partnership-story-art { display: none; } }
+@media (max-width: 960px) { .hero-lead, .hero-support-path ol, .home-pathway-grid, .home-teaser-grid, .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-lead { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .hero-support-path ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }.home-pathway-grid, .home-teaser-grid, .resource-grid, .purchase-research-grid, .partnership-level-grid, .partnership-commercial-grid, .partnership-offering-grid, .partnership-standards-grid, .partnership-story-layout, .partnership-story-layout-reverse { grid-template-columns: 1fr; }.home-pathway-grid article { min-height: 170px; }.home-partner-invitation-content, .partnership-fit .wrap, .partnership-handoff .wrap { grid-template-columns: 1fr; gap: 24px; }.partnership-story-layout { gap: 32px; }.partnership-story-layout-reverse .partnership-story-copy { justify-self: start; }.partnership-story-art { display: none; } }
 
 .community-form {
   display: grid;
