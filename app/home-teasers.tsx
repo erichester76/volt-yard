@@ -5,6 +5,9 @@ import { Copy } from "@/app/copy-edit";
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
+type GarageVehicle = { id: string; make: string; model: string; model_year: number };
+
+
 type Upgrade = { slug: string; name: string; price_cents: number; is_featured: boolean };
 type Video = { slug: string; title: string };
 type Topic = { slug: string; title: string; score: number };
@@ -21,18 +24,44 @@ const topSellerSlugs = [
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
 export function HomeTeasers() {
-  const [upgrades, setUpgrades] = useState<Upgrade[]>([]);
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);
+const [upgrades, setUpgrades] = useState<Upgrade[]>([]);
+const [videos, setVideos] = useState<Video[]>([]);
+const [topics, setTopics] = useState<Topic[]>([]);
+
+const [userId, setUserId] = useState<string | null>(null);
+const [garage, setGarage] = useState<GarageVehicle[]>([]);
+const [viewedProductIds, setViewedProductIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
+    // Load current user
+    const { data: auth } = await db.auth.getUser();
+    setUserId(auth.user?.id ?? null);
+    // Load garage vehicles
+    const { data: garageData } = await db.from("profile_vehicles").select("vehicle:vehicle_catalog(id,make,model,model_year)");
+    setGarage((garageData ?? []) as unknown as GarageVehicle[]);
+    // Load viewed product ids
+    const { data: viewedData } = await db.from("view_events").select("product_id");
+    setViewedProductIds(new Set((viewedData ?? []).map((row: any) => row.product_id)));
+
     void db.from("catalog_products").select("slug,name,price_cents,is_featured,category:catalog_categories(slug)").eq("active", true).limit(80).then(({ data }) => {
       const products = (data ?? []) as { slug: string; name: string; price_cents: number; is_featured: boolean; category: { slug: string } | { slug: string }[] | null }[];
       const upgradesOnly = products.filter((product) => {
         const category = Array.isArray(product.category) ? product.category[0] : product.category;
         return category?.slug !== "services";
+      });
+      // Filter by vehicle compatibility and viewed status if user is logged in
+      const filteredUpgrades = upgradesOnly.filter((p) => {
+        if (!userId) return true; // anonymous users get all
+        // skip if already viewed
+        if (viewedProductIds.has(p.slug)) return false;
+        if (garage.length === 0) return true;
+        // check if product compatible with any user vehicle
+        return p.product_vehicle_compatibility.some((c: any) => garage.some(v => v.id === c.vehicle?.id));
+      });
+      // Featured first, then existing ranking.
+      const ranked = [...filteredUpgrades].sort((a, b) => {
       });
       // Featured first, then existing ranking.
       const ranked = [...upgradesOnly].sort((a, b) => {
@@ -58,7 +87,7 @@ export function HomeTeasers() {
       <div className="home-teaser-grid">
         {upgrades.length > 0 && <article>
           <h3><Copy k="home.teasers_upgrades" fallback="Popular upgrades" /></h3>
-          <ul>{upgrades.map((item) => <li key={item.slug}><Link href={`/catalog?view=upgrades&product=${encodeURIComponent(item.slug)}`}>{item.name}</Link><span>{money(item.price_cents)}</span></li>)}</ul>
+          <ul>{upgrades.map((item) => <li key={item.slug}><Link href={`/catalog?view=upgrades&product=${encodeURIComponent(item.slug)}`}>{item.name}</Link>{!viewedProductIds.has(item.slug) && <span className="new-badge">New</span>}<span>{money(item.price_cents)}</span></li>)}</ul>
           <Link className="home-teaser-more" href="/catalog">See the catalog <span aria-hidden="true">→</span></Link>
         </article>}
         {videos.length > 0 && <article>

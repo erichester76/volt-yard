@@ -136,10 +136,18 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
   const selectedImage = gallery.find((image) => image.id === selectedImageId) ?? gallery[0];
 
-  function openProduct(product: Product) {
+async function openProduct(product: Product) {
+    // Record that this user viewed the product
+    try {
+      await fetch("/api/record-view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.slug })
+      });
+    } catch { /* ignore */ }
     setExpandedProductId(product.id);
     setSelectedImageId(product.catalog_product_images.find((image) => image.url)?.id ?? null);
-  }
+}
 
   useEffect(() => {
     const slug = searchParams.get("product");
