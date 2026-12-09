@@ -30,3 +30,18 @@ test('catalog page includes is_featured in query', () => {
   const src = read('app/catalog/page.tsx');
   assert(src.includes('is_featured,'));
 });
+
+test('catalog admin has one featured control', () => {
+  const src = read('app/admin/catalog/page.tsx');
+  assert.equal(src.split('Featured').length - 1, 1);
+  assert(src.includes('Featured in teasers and the store page'));
+});
+
+test('admins can feature a resource', () => {
+  const src = read('app/admin/resources/page.tsx');
+  const nav = read('app/portal-navigation.tsx');
+  assert(src.includes('from("resources")'));
+  assert(src.includes('is_featured'));
+  assert(src.includes('Unfeature'));
+  assert(nav.includes('/admin/resources'));
+});

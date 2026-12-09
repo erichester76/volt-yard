@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.9 - Feature a guide
+
+- Admins can feature a tutorial or guide from `/admin/resources`, so it leads the home teaser the same way a featured product or topic does.
+- The catalog editor keeps a single featured checkbox.
+
 ## 1.0.8 - Gift landing definition
 
 - The Black Friday buyer page now says what Amped Up Network is before describing the 90-day membership and service or upgrade credit.
