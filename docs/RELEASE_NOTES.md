@@ -1,5 +1,12 @@
 # Release Notes
 
+## 1.0.1 - Storefront restoration
+
+- Restores the shared design system (`app/globals.css`) and a passing production build after three work-in-progress commits left `main` unable to compile.
+- Removes the unauthenticated `POST /api/record-view` endpoint, its `view_events` table migration, the empty placeholder migration, and the per-line cart vehicle migration. None of those migrations had been applied to the deployed schema, and the personalization work continues on the `wip/` branches.
+- Restores the cart page to the deployed schema so checkout no longer reads a `cart_items.vehicle_id` column that does not exist.
+- Catalog sections now render a localized, in-place-editable header (eyebrow, title, intro) and surface "Explore membership and pricing" before the product grid.
+
 ## 1.0.0 - First MVP release
 
 Amped Up Network 1.0.0 is the first MVP release of the EV service-partner directory and ownership-support application.

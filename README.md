@@ -82,7 +82,7 @@ Never prefix server secrets with `NEXT_PUBLIC_`, commit `.env*` files, or expose
 
 ## Database Migrations
 
-`supabase/migrations/` is the schema history and must be treated as append-only once deployed. The latest migration is `20261009000012_add_catalog_product_details.sql`; it adds bounded catalog detail copy and private product images exposed only through signed URLs for active catalog entries.
+`supabase/migrations/` is the schema history and must be treated as append-only once deployed. The latest migration is `20261130000002_add_featured_flags.sql`; it adds `is_featured` flags and partial indexes used to order catalog products, resources, and community topics.
 
 Before applying to a shared environment:
 
