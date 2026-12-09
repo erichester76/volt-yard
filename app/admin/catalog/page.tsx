@@ -453,14 +453,6 @@ export default function AdminCatalogPage() {
                 </option>
               ))}
              </select>
-             <label>
-               Featured
-               <input
-                 type="checkbox"
-                 checked={item.is_featured}
-                 onChange={(event) => setItem({ ...item, is_featured: event.target.checked })}
-               />
-             </label>
           </label>
           <label>
             Description
@@ -519,14 +511,6 @@ export default function AdminCatalogPage() {
               <option value="">Any partner capability</option>
               {capabilities.map((capability) => <option key={capability.id} value={capability.id}>{capability.name}</option>)}
              </select>
-             <label>
-               Featured
-               <input
-                 type="checkbox"
-                 checked={item.is_featured}
-                 onChange={(event) => setItem({ ...item, is_featured: event.target.checked })}
-               />
-             </label>
           </label>
           <label className="checkbox-label">
             <input
