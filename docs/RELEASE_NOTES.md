@@ -1,5 +1,11 @@
 # Release Notes
 
+## 1.0.3 - Catalog featured row
+
+- Removes the per-view catalog header (the eyebrow, title, and intro that changed with the Everything/Services/Upgrades tabs). The tabs and cards already convey the section, so the membership action now sits directly under the tabs and the page keeps a screen-reader heading.
+- Scopes the featured row to the active tab and orders featured products first in the grid, so Services and Upgrades no longer show each other's featured items. Adds the missing featured-row layout, including the mobile breakpoint.
+- Applies the pending Shopify gift-card migration to the linked database (no code change in this release), restoring the Black Friday gift purchase and claim paths that depend on `gift_cards` and the `shopify_gift` membership source.
+
 ## 1.0.2 - Migration history parity
 
 - Restores three migrations that the linked database had already applied but the repository was missing: `20261009000013_localize_public_interface`, `20261009000014_localize_catalog_section_intros`, and `20261124000000_set_imported_upgrade_vehicle_fits`. The first two were rebuilt from the statements recorded in `supabase_migrations`; the third restores the real body that an earlier placeholder had stood in for. Local and remote migration history now match, with no new migrations introduced.
