@@ -4,10 +4,12 @@ import Link from "@/app/locale-link";
 import { Copy } from "@/app/copy-edit";
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { rankTeasers, vehicleFit, type TeaserFit } from "@/lib/teaser-rank";
 
 type Upgrade = { slug: string; name: string; price_cents: number; is_featured: boolean };
 type Video = { slug: string; title: string };
 type Topic = { slug: string; title: string; score: number };
+type ViewEvent = { item_type: "product" | "resource" | "topic"; item_key: string };
 
 const topSellerSlugs = [
   "evoffer-model-3-electric-tailgate",
@@ -28,27 +30,55 @@ export function HomeTeasers() {
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
-    void db.from("catalog_products").select("slug,name,price_cents,is_featured,category:catalog_categories(slug)").eq("active", true).limit(80).then(({ data }) => {
-      const products = (data ?? []) as { slug: string; name: string; price_cents: number; is_featured: boolean; category: { slug: string } | { slug: string }[] | null }[];
+    void (async () => {
+      const { data: auth } = await db.auth.getUser();
+      const garageIds = new Set<string>();
+      const views: ViewEvent[] = [];
+      if (auth.user) {
+        const [garageResult, viewResult] = await Promise.all([
+          db.from("profile_vehicles").select("vehicle_id").eq("owner_id", auth.user.id),
+          db.from("profile_item_views").select("item_type,item_key").eq("user_id", auth.user.id).order("viewed_at", { ascending: false }).limit(50),
+        ]);
+        for (const row of garageResult.data ?? []) garageIds.add(row.vehicle_id);
+        views.push(...((viewResult.data ?? []) as ViewEvent[]));
+      }
+      const viewed = (type: ViewEvent["item_type"]) => new Set(views.filter((view) => view.item_type === type).map((view) => view.item_key));
+      const personalizeVehicle = garageIds.size > 0;
+
+      const { data } = await db.from("catalog_products").select("slug,name,price_cents,is_featured,category:catalog_categories(slug),product_vehicle_compatibility(vehicle_id)").eq("active", true).limit(80);
+      const products = (data ?? []) as { slug: string; name: string; price_cents: number; is_featured: boolean; category: { slug: string } | { slug: string }[] | null; product_vehicle_compatibility: { vehicle_id: string }[] | null }[];
       const upgradesOnly = products.filter((product) => {
         const category = Array.isArray(product.category) ? product.category[0] : product.category;
         return category?.slug !== "services";
-      });
-      // Featured first, then existing ranking.
-      const ranked = [...upgradesOnly].sort((a, b) => {
-        if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
-        const aRank = topSellerSlugs.indexOf(a.slug);
-        const bRank = topSellerSlugs.indexOf(b.slug);
-        return (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank);
-      });
-      setUpgrades(ranked.slice(0, 3).map(({ slug, name, price_cents, is_featured }) => ({ slug, name, price_cents, is_featured })));
-    });
-    void db.from("resources").select("slug,title").eq("type", "video").eq("is_published", true).order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(3).then(({ data }) => {
-      setVideos((data ?? []) as Video[]);
-    });
-    void db.from("community_topics").select("slug,title,score").in("moderation_state", ["published", "locked"]).order("is_featured", { ascending: false }).order("score", { ascending: false }).order("last_activity_at", { ascending: false }).limit(3).then(({ data }) => {
-      setTopics((data ?? []) as Topic[]);
-    });
+      }).map((product) => ({
+        ...product,
+        key: product.slug,
+        featured: product.is_featured,
+        fit: vehicleFit((product.product_vehicle_compatibility ?? []).map((row) => row.vehicle_id), garageIds) as TeaserFit,
+        rank: topSellerSlugs.indexOf(product.slug) === -1 ? 99 : topSellerSlugs.indexOf(product.slug),
+      }));
+      setUpgrades(rankTeasers(upgradesOnly, { personalizeVehicle, viewed: viewed("product") }).slice(0, 3).map(({ slug, name, price_cents, is_featured }) => ({ slug, name, price_cents, is_featured })));
+
+      const { data: videoRows } = await db.from("resources").select("slug,title,is_featured,published_at").eq("type", "video").eq("is_published", true).order("published_at", { ascending: false }).limit(24);
+      const videosRanked = ((videoRows ?? []) as { slug: string; title: string; is_featured: boolean; published_at: string | null }[]).map((video) => ({
+        ...video,
+        key: video.slug,
+        featured: video.is_featured,
+        fit: "universal" as const,
+        rank: video.published_at ? -Date.parse(video.published_at) : 0,
+      }));
+      setVideos(rankTeasers(videosRanked, { personalizeVehicle: false, viewed: viewed("resource") }).slice(0, 3).map(({ slug, title }) => ({ slug, title })));
+
+      const { data: topicRows } = await db.from("community_topics").select("slug,title,score,is_featured,last_activity_at").in("moderation_state", ["published", "locked"]).limit(24);
+      const topicsRanked = ((topicRows ?? []) as { slug: string; title: string; score: number; is_featured: boolean; last_activity_at: string | null }[]).map((topic) => ({
+        ...topic,
+        key: topic.slug,
+        featured: topic.is_featured,
+        fit: "universal" as const,
+        rank: -topic.score * 1_000_000_000_000 - (topic.last_activity_at ? Date.parse(topic.last_activity_at) : 0),
+      }));
+      setTopics(rankTeasers(topicsRanked, { personalizeVehicle: false, viewed: viewed("topic") }).slice(0, 3).map(({ slug, title, score }) => ({ slug, title, score })));
+    })();
   }, []);
 
   if (!upgrades.length && !videos.length && !topics.length) return null;

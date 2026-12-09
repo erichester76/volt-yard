@@ -12,8 +12,9 @@ test('migration adds is_featured columns', () => {
 });
 
 test('home-teasers orders by featured first', () => {
-  const src = read('app/home-teasers.tsx');
-  assert(src.includes('if (a.is_featured !== b.is_featured)'));
+  const src = read('lib/teaser-rank.ts');
+  assert(src.includes('left.featured !== right.featured'));
+  assert(read('app/home-teasers.tsx').includes('rankTeasers'));
 });
 
 test('catalog page removes PageHeader', () => {
