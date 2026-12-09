@@ -136,18 +136,10 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
   const selectedImage = gallery.find((image) => image.id === selectedImageId) ?? gallery[0];
 
-async function openProduct(product: Product) {
-    // Record that this user viewed the product
-    try {
-      await fetch("/api/record-view", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.slug })
-      });
-    } catch { /* ignore */ }
+  function openProduct(product: Product) {
     setExpandedProductId(product.id);
     setSelectedImageId(product.catalog_product_images.find((image) => image.url)?.id ?? null);
-}
+  }
 
   useEffect(() => {
     const slug = searchParams.get("product");
@@ -162,6 +154,18 @@ async function openProduct(product: Product) {
       <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}><Copy k="catalog.tab_services" fallback="Services" /></Link>
       <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}><Copy k="catalog.tab_upgrades" fallback="Upgrades" /></Link>
     </nav>
+    <header className="page-header">
+      <div>
+        <p className="eyebrow"><Copy k={`catalog.${view}.eyebrow`} fallback={copy.eyebrow} /></p>
+        <h1><Copy k={`catalog.${view}.title`} fallback={copy.title} /></h1>
+        <p className="page-header-intro"><Copy k={`catalog.${view}.intro`} fallback={copy.intro} /></p>
+      </div>
+      <div className="page-header-actions">
+        <ActionLink href="/membership" variant="secondary">
+          <Copy k="catalog.membership_action" fallback="Explore membership and pricing" />
+        </ActionLink>
+      </div>
+    </header>
     {featuredProducts.length > 0 && (
       <section className="featured-products">
         {featuredProducts.map((product) => {
