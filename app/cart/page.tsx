@@ -14,6 +14,7 @@ export default function CartPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [vehicleId, setVehicleId] = useState("");
+  const [giftCreditCents, setGiftCreditCents] = useState(0);
   const [locationText, setLocationText] = useState("");
   const [notes, setNotes] = useState("");
   const [message, setMessage] = useState("");
@@ -33,10 +34,26 @@ export default function CartPage() {
 
   useEffect(() => { void load(); }, []);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let cancelled = false;
+    void (async () => {
+      const db = createBrowserSupabaseClient();
+      const { data } = await db.auth.getSession();
+      if (!data.session) return;
+      const response = await fetch("/api/gift-cards/balance", { headers: { authorization: `Bearer ${data.session.access_token}` } }).catch(() => null);
+      if (!response?.ok || cancelled) return;
+      const payload: { remainingCents?: number } = await response.json().catch(() => ({}));
+      if (!cancelled) setGiftCreditCents(payload.remainingCents ?? 0);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   async function remove(id: string) {
+    setItems((current) => current.filter((item) => item.id !== id));
     const { error } = await createBrowserSupabaseClient().from("cart_items").delete().eq("id", id);
-    if (error) setMessage(error.message);
-    else { window.dispatchEvent(new Event("volt-yard-cart-updated")); void load(); }
+    if (error) { setMessage(error.message); void load(); }
+    else window.dispatchEvent(new Event("volt-yard-cart-updated"));
   }
 
   async function setItemVehicle(itemId: string, nextVehicleId: string) {
@@ -49,9 +66,10 @@ export default function CartPage() {
   async function setQuantity(id: string, quantity: number) {
     const next = Math.min(10, Math.max(1, quantity));
     if (next === quantity) return;
+    setItems((current) => current.map((item) => item.id === id ? { ...item, quantity: next } : item));
     const { error } = await createBrowserSupabaseClient().from("cart_items").update({ quantity: next }).eq("id", id);
-    if (error) setMessage(error.message);
-    else { window.dispatchEvent(new Event("volt-yard-cart-updated")); void load(); }
+    if (error) { setMessage(error.message); void load(); }
+    else window.dispatchEvent(new Event("volt-yard-cart-updated"));
   }
 
   async function checkout() {
@@ -69,16 +87,19 @@ export default function CartPage() {
     } catch { setMessage("Could not begin checkout. Please try again."); } finally { setCheckingOut(false); }
   }
 
-  const total = items.reduce((sum, item) => sum + item.quantity * (item.product?.price_cents ?? 0), 0);
+  const subtotal = items.reduce((sum, item) => sum + item.quantity * (item.product?.price_cents ?? 0), 0);
+  const giftCreditApplied = Math.min(giftCreditCents, subtotal);
+  const estimatedTotal = subtotal - giftCreditApplied;
 
   return <main className="commerce wrap">
     <PageHeader className="commerce-head" eyebrow="Your cart" title="Set up service." intro="Payment is completed only on Stripe Checkout. We send paid service requests to compatible installers." />
     {message && <p className="form-message">{message}</p>}
-    <section className="cart-layout">
+    {items.length ? <section className="cart-layout">
       <div className="cart-items">
-        {items.map((item) => <div className="cart-item" key={item.id}>
-          <div>
+        {items.map((item) => <article className="cart-item" key={item.id}>
+          <div className="cart-item-main">
             <strong>{item.product?.name}</strong>
+            <p className="cart-unit-price">{money(item.product?.price_cents ?? 0)} each</p>
             <div className="cart-quantity">
               <button type="button" onClick={() => void setQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} aria-label={`Decrease ${item.product?.name ?? "item"} quantity`}>−</button>
               <span aria-live="polite">Quantity {item.quantity}</span>
@@ -91,14 +112,20 @@ export default function CartPage() {
               </select>
             </label>
           </div>
-          <div>
+          <div className="cart-item-price">
             <strong>{money((item.product?.price_cents ?? 0) * item.quantity)}</strong>
-            <button onClick={() => remove(item.id)}>Remove</button>
+            <button className="cart-remove" onClick={() => void remove(item.id)}>Remove</button>
           </div>
-        </div>)}
-        {!items.length && <p>Your cart is empty. <Link href="/catalog">Browse services & upgrades.</Link></p>}
+        </article>)}
       </div>
-      <aside className="checkout-card">
+      <aside className="checkout-card cart-summary">
+        <h2>Order summary</h2>
+        <dl className="cart-totals">
+          <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
+          <div><dt>Gift credit</dt><dd>{giftCreditApplied > 0 ? `−${money(giftCreditApplied)}` : "Applied at checkout"}</dd></div>
+          <div className="cart-total"><dt>Estimated total</dt><dd>{money(estimatedTotal)}</dd></div>
+        </dl>
+        <p className="cart-member-note">Future member discounts are planned and not yet available.</p>
         <label>Vehicle if a line has none (optional)
           <select value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
             <option value="">None</option>
@@ -107,9 +134,16 @@ export default function CartPage() {
         </label>
         <label>City, state, or ZIP<input value={locationText} onChange={(event) => setLocationText(event.target.value)} placeholder="Used to guide installers" /></label>
         <label>Request notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Access, timing, or vehicle details" /></label>
-        <p className="cart-total">Total <strong>{money(total)}</strong></p>
-        <Button disabled={checkingOut || !items.length} onClick={checkout}>{checkingOut ? "Opening Stripe..." : "Continue to Stripe Checkout"}</Button>
+        <Button disabled={checkingOut} onClick={checkout}>{checkingOut ? "Opening Stripe..." : "Continue to Stripe Checkout"}</Button>
       </aside>
-    </section>
+    </section> : <section className="empty-cart">
+      <h2>Your cart is empty.</h2>
+      <p>Start with a service or an upgrade, then add it to your cart.</p>
+      <div className="empty-cart-links">
+        <Link href="/catalog?view=services">Browse services</Link>
+        <Link href="/catalog?view=upgrades">Browse upgrades</Link>
+        <Link href="/catalog">See everything</Link>
+      </div>
+    </section>}
   </main>;
 }
