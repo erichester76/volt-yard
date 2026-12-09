@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.10 - New EV owner landing
+
+- Adds a public `/new-ev-owner` page for people who already have the car. It links only to resources, community, services, and upgrades that exist, and it does not claim reviews, scheduling, matching, or inspection booking.
+- The home "I'm a new EV owner" path and the claimed gift landing now continue there.
+
 ## 1.0.9 - Feature a guide
 
 - Admins can feature a tutorial or guide from `/admin/resources`, so it leads the home teaser the same way a featured product or topic does.

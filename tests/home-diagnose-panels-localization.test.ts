@@ -16,7 +16,7 @@ test("home introduces the support pathway and offers the six primary owner journ
   assert.match(home, /home\.journey_expert/);
   assert.match(home, /home\.journey_service/);
   assert.match(home, /"\/issues"/);
-  assert.match(home, /"\/tutorials"/);
+  assert.match(home, /"\/new-ev-owner"/);
   assert.match(home, /"\/community"/);
   assert.match(home, /\/catalog\?view=upgrades/);
   assert.match(home, /home\.path_new_owner/);

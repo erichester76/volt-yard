@@ -34,6 +34,6 @@ export function GiftLandingView({
       </div>}
       <CatalogTeaser compact title="The credit can go to things like" />
     </div></section>
-    {claimed && <section className="purchase-research-close"><div className="wrap"><h2>Go use it.</h2><p>Look at service, upgrades, or what other owners already figured out.</p><Link className="inline-cta" href="/catalog?view=services">Browse services</Link></div></section>}
+    {claimed && <section className="purchase-research-close"><div className="wrap"><h2>Go use it.</h2><p>Look at service, upgrades, or what other owners already figured out.</p><Link className="inline-cta" href="/catalog?view=services">Browse services</Link> <Link className="inline-cta" href="/new-ev-owner">Continue as a new owner</Link></div></section>}
   </main>;
 }

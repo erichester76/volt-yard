@@ -12,6 +12,7 @@ const pages = [
   "app/resource-index.tsx",
   "app/membership-plans.tsx",
   "app/ev-purchase-research/page.tsx",
+  "app/new-ev-owner/page.tsx",
   "app/black-friday/page.tsx",
   "app/partnership/page.tsx",
 ];
