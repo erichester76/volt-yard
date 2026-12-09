@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.4 - Vehicle per cart line
+
+- Cart lines now carry an optional vehicle. The cart sets it per line, the checkout API validates every line's vehicle against that product's compatibility list, and `create_checkout_order` snapshots the line's own vehicle onto the paid service request, falling back to the order-level vehicle when a line has none.
+- Adds `cart_items.vehicle_id` with a partial index. Existing carts are unaffected, and clients that still send one order-level vehicle keep working through the fallback.
+
 ## 1.0.3 - Catalog featured row
 
 - Removes the per-view catalog header (the eyebrow, title, and intro that changed with the Everything/Services/Upgrades tabs). The tabs and cards already convey the section, so the membership action now sits directly under the tabs and the page keeps a screen-reader heading.
