@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.0.7 - PostGIS no longer exposed
+
+- Moves PostGIS from `public` to `extensions`, so the Data API no longer exposes `spatial_ref_sys`. Directory search results are unchanged.
+
 ## 1.0.6 - Installation options
 
 - Products can now offer professional installation. Admins link a product to one or more active services in `/admin/catalog`, and adding that product to the cart asks whether to include the installation.
