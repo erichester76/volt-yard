@@ -17,9 +17,9 @@ type GarageVehicle = { id: string; make: string; model: string; model_year: numb
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
 const sectionCopy = {
-  all: { eyebrow: "Store", title: "Care, lined up.", intro: "Start with an account so your vehicle and purchase history stay together, then explore services and upgrades. After payment, compatible independent installers can claim the request.", empty: "Services and upgrades are coming soon. Check back shortly." },
-  services: { eyebrow: "Services", title: "Service, lined up.", intro: "Start with an account so your vehicle and purchase history stay together, then explore hands-on EV service. After payment, compatible independent installers can claim the request.", empty: "Services are coming soon. Check back shortly." },
-  upgrades: { eyebrow: "Upgrades", title: "Upgrade with confidence.", intro: "Start with an account so your vehicle and purchase history stay together, then explore compatible EV packages and upgrades. After payment, compatible independent installers can claim the request.", empty: "Upgrades are coming soon. Check back shortly." },
+  all: { empty: "Services and upgrades are coming soon. Check back shortly." },
+  services: { empty: "Services are coming soon. Check back shortly." },
+  upgrades: { empty: "Upgrades are coming soon. Check back shortly." },
 } as const;
 
 function DetailCopy({ value }: { value: string }) {
@@ -130,7 +130,13 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
     if (!vehicleFilterId) return true;
     return !product.product_vehicle_compatibility.length || product.product_vehicle_compatibility.some((row) => row.vehicle?.id === vehicleFilterId);
   });
-  const sortedProducts = [...filteredProducts].sort((left, right) => sort === "price-asc" ? left.price_cents - right.price_cents : sort === "price-desc" ? right.price_cents - left.price_cents : left.name.localeCompare(right.name));
+  const sortedProducts = [...filteredProducts].sort((left, right) => {
+    if (left.is_featured !== right.is_featured) return left.is_featured ? -1 : 1;
+    if (sort === "price-asc") return left.price_cents - right.price_cents;
+    if (sort === "price-desc") return right.price_cents - left.price_cents;
+    return left.name.localeCompare(right.name);
+  });
+  const featuredInView = featuredProducts.filter((product) => sectionProducts.some((sectionProduct) => sectionProduct.id === product.id));
   const visibleProducts = sortedProducts.slice(0, visibleCount);
   const expandedProduct = sectionProducts.find((product) => product.id === expandedProductId) ?? null;
   const gallery = expandedProduct?.catalog_product_images.filter((image) => image.url) ?? [];
@@ -149,26 +155,21 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
   }, [searchParams, sectionProducts]);
 
   return <main className="commerce wrap">
+    <h1 className="sr-only"><Copy k="chrome.nav.store" fallback="Store" /></h1>
     <nav className="catalog-tabs" aria-label={t("catalog.tabs_label", "Store sections")}>
       <Link href="/catalog" aria-current={view === "all" ? "page" : undefined}><Copy k="catalog.tab_all" fallback="Everything" /></Link>
       <Link href="/catalog?view=services" aria-current={view === "services" ? "page" : undefined}><Copy k="catalog.tab_services" fallback="Services" /></Link>
       <Link href="/catalog?view=upgrades" aria-current={view === "upgrades" ? "page" : undefined}><Copy k="catalog.tab_upgrades" fallback="Upgrades" /></Link>
     </nav>
-    <header className="page-header">
-      <div>
-        <p className="eyebrow"><Copy k={`catalog.${view}.eyebrow`} fallback={copy.eyebrow} /></p>
-        <h1><Copy k={`catalog.${view}.title`} fallback={copy.title} /></h1>
-        <p className="page-header-intro"><Copy k={`catalog.${view}.intro`} fallback={copy.intro} /></p>
-      </div>
-      <div className="page-header-actions">
-        <ActionLink href="/membership" variant="secondary">
-          <Copy k="catalog.membership_action" fallback="Explore membership and pricing" />
-        </ActionLink>
-      </div>
-    </header>
-    {featuredProducts.length > 0 && (
-      <section className="featured-products">
-        {featuredProducts.map((product) => {
+    <p className="catalog-membership">
+      <ActionLink href="/membership" variant="secondary">
+        <Copy k="catalog.membership_action" fallback="Explore membership and pricing" />
+      </ActionLink>
+    </p>
+    {featuredInView.length > 0 && (
+      <section className="featured-products" aria-label={t("catalog.featured", "Featured")}>
+        <p className="eyebrow"><Copy k="catalog.featured" fallback="Featured" /></p>
+        {featuredInView.map((product) => {
           const preview = product.catalog_product_images.find((image) => image.url);
           return (
             <article className="catalog-card" key={product.id}>

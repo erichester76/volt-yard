@@ -21,7 +21,8 @@ test("public sub pages render copy through the in-place editor", () => {
     assert.match(read(page), /Copy/, `${page} uses Copy`);
   }
   assert.match(read("app/shops/page.tsx"), /useLocalizedContent/);
-  assert.match(read("app/catalog/page.tsx"), /k=\{`catalog\.\$\{view\}\.eyebrow`\}/);
+  assert.match(read("app/catalog/page.tsx"), /k="catalog\.tab_all"/);
+  assert.doesNotMatch(read("app/catalog/page.tsx"), /catalog\.\$\{view\}\.eyebrow/);
   assert.match(read("app/membership-plans.tsx"), /AccentCopy/);
   assert.match(read("app/resource-index.tsx"), /k=\{`resources\.\$\{type\}\.title`\}/);
 });
