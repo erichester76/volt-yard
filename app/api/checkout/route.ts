@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 type CartItem = {
   id: string;
   quantity: number;
+  vehicle_id: string | null;
   product: { id: string; name: string; description: string; price_cents: number; installer_payout_cents: number; currency: string; active: boolean } | null;
 };
 
@@ -34,16 +35,29 @@ export async function POST(request: NextRequest) {
 
   const { data: cart } = await admin.from("carts").select("id,status").eq("id", cartId).eq("user_id", userData.user.id).maybeSingle();
   if (!cart || cart.status !== "active") return NextResponse.json({ error: "This cart is no longer available." }, { status: 400 });
-  const { data, error } = await admin.from("cart_items").select("id,quantity,product:catalog_products(id,name,description,price_cents,installer_payout_cents,currency,active)").eq("cart_id", cartId);
+  const { data, error } = await admin.from("cart_items").select("id,quantity,vehicle_id,product:catalog_products(id,name,description,price_cents,installer_payout_cents,currency,active)").eq("cart_id", cartId);
   const items = (data ?? []).map((item) => ({
     ...item,
     product: Array.isArray(item.product) ? item.product[0] ?? null : item.product,
   })) as unknown as CartItem[];
   if (error || !items.length || items.some((item) => !item.product?.active)) return NextResponse.json({ error: "Your cart has no available items." }, { status: 400 });
-  if (vehicleId) {
-    const { data: vehicle } = await admin.from("vehicle_catalog").select("id").eq("id", vehicleId).maybeSingle();
-    if (!vehicle) return NextResponse.json({ error: "Choose a valid vehicle." }, { status: 400 });
-    const productIds = items.map((item) => item.product!.id);
+  const requestedVehicleIds = [...new Set([
+    ...(vehicleId ? [vehicleId] : []),
+    ...items.map((item) => item.vehicle_id).filter((id): id is string => Boolean(id)),
+  ])];
+  if (requestedVehicleIds.length) {
+    const { data: knownVehicles, error: vehicleError } = await admin.from("vehicle_catalog").select("id").in("id", requestedVehicleIds);
+    if (vehicleError) return NextResponse.json({ error: "Could not validate the selected vehicle." }, { status: 500 });
+    const knownVehicleIds = new Set((knownVehicles ?? []).map((vehicle) => vehicle.id));
+    if (requestedVehicleIds.some((id) => !knownVehicleIds.has(id))) return NextResponse.json({ error: "Choose a valid vehicle." }, { status: 400 });
+  }
+
+  // Each line uses its own vehicle when set, otherwise the order-level fallback.
+  const effectiveVehicles = items
+    .map((item) => ({ productId: item.product!.id, effectiveVehicleId: item.vehicle_id ?? vehicleId ?? null }))
+    .filter((line) => line.effectiveVehicleId !== null);
+  if (effectiveVehicles.length) {
+    const productIds = [...new Set(effectiveVehicles.map((line) => line.productId))];
     const { data: compatibility, error: compatibilityError } = await admin
       .from("product_vehicle_compatibility")
       .select("product_id,vehicle_id")
@@ -55,9 +69,9 @@ export async function POST(request: NextRequest) {
       allowed.add(row.vehicle_id);
       allowedVehicles.set(row.product_id, allowed);
     }
-    if (items.some((item) => {
-      const allowed = allowedVehicles.get(item.product!.id);
-      return allowed && !allowed.has(vehicleId);
+    if (effectiveVehicles.some((line) => {
+      const allowed = allowedVehicles.get(line.productId);
+      return allowed && !allowed.has(line.effectiveVehicleId!);
     })) return NextResponse.json({ error: "One or more services are not compatible with the selected vehicle." }, { status: 400 });
   }
 

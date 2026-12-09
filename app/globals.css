@@ -1356,6 +1356,8 @@ footer button {
 .cart-items { border-top: 1px solid var(--line); }
 .cart-item { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .cart-item p { color: var(--muted); font-size: 13px; margin: 5px 0 0; }.cart-item > div:last-child { text-align: right; }.cart-item button { display: block; margin: 7px 0 0 auto; border: 0; background: none; text-decoration: underline; cursor: pointer; font: 12px "DM Sans"; }
+.cart-line-vehicle { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.cart-line-vehicle select { margin-top: 5px; padding: 8px; border: 1px solid #ccd5cc; background: #fffefa; color: var(--ink); font: 13px "DM Sans"; max-width: 100%; }
 .cart-quantity { display: inline-flex; align-items: center; gap: 0; margin-top: 8px; border: 1px solid var(--line); }
 .cart-quantity button { display: grid; place-items: center; width: 34px; height: 32px; margin: 0; border: 0; background: none; color: var(--ink); font-size: 16px; cursor: pointer; text-decoration: none; }
 .cart-quantity button:hover:not(:disabled) { background: var(--surface-muted); }
@@ -2035,6 +2037,7 @@ footer button {
 :root[data-theme="dark"] .checkout-card input,
 :root[data-theme="dark"] .checkout-card select,
 :root[data-theme="dark"] .checkout-card textarea,
+:root[data-theme="dark"] .cart-line-vehicle select,
 :root[data-theme="dark"] .admin-catalog-form input:not([type="checkbox"]),
 :root[data-theme="dark"] .admin-catalog-form select,
 :root[data-theme="dark"] .admin-catalog-form textarea { background: var(--surface); color: var(--ink); border-color: var(--line); }
