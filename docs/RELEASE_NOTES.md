@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.6 - Installation options
+
+- Products can now offer professional installation. Admins link a product to one or more active services in `/admin/catalog`, and adding that product to the cart asks whether to include the installation.
+- Accepting adds the installation as its own cart line with its own price and payout snapshot; declining adds only the product. A service stops being linkable the moment it is deactivated or moved out of services.
+
 ## 1.0.5 - Cart experience
 
 - Reworks the cart into line cards with unit and line pricing, inline quantity steppers, per-line vehicle choice, and optimistic quantity/removal updates that resync from the database if a write fails.

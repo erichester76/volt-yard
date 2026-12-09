@@ -1338,6 +1338,13 @@ footer button {
 .catalog-card-open h2, .catalog-card-open p { margin: 0; }
 .catalog-card-open span { color: var(--ink); font: 700 12px "DM Sans", sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .catalog-detail-dialog { position: relative; width: min(980px, 100%); max-height: min(860px, calc(100vh - 40px)); overflow: auto; padding: 42px 36px 28px; background: var(--surface); color: var(--ink); }
+.installation-offer { width: min(440px, 100%); padding: 32px 28px; background: var(--surface); color: var(--ink); text-align: center; }
+.installation-offer h2 { margin: 0 0 8px; font-size: 22px; }
+.installation-offer p { margin: 0 0 6px; color: var(--muted); }
+.installation-offer strong { display: block; margin-bottom: 18px; font-size: 20px; }
+.installation-offer-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.installation-offer-actions button { width: 100%; }
+.installation-offer-decline { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: 13px "DM Sans"; padding: 8px; }
 .catalog-detail-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 28px; align-items: start; }
 .catalog-detail-copy { color: var(--muted); font-size: 14px; line-height: 1.55; }
 .catalog-detail-copy h2 { margin: 0 0 12px; color: var(--ink); font-size: 34px; letter-spacing: -.05em; }

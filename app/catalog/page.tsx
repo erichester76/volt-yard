@@ -12,7 +12,8 @@ import { ActionLink, Button } from "@/app/page-primitives";
 
 type CatalogSection = "all" | "services" | "upgrades";
 type ProductImage = { id: string; storage_path: string; alt_text: string; sort_order: number; url?: string };
-type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; is_featured: boolean; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { id: string; make: string; model: string; model_year: number } | null }[] };
+type InstallationOption = { installation_product: { id: string; name: string; price_cents: number; active: boolean } | null };
+type Product = { id: string; slug: string; name: string; description: string; long_description: string; price_cents: number; is_featured: boolean; category: { name: string; slug: string } | null; catalog_product_images: ProductImage[]; product_vehicle_compatibility: { vehicle: { id: string; make: string; model: string; model_year: number } | null }[]; catalog_product_installation_options: InstallationOption[] };
 type GarageVehicle = { id: string; make: string; model: string; model_year: number };
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
@@ -47,6 +48,7 @@ const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [garage, setGarage] = useState<GarageVehicle[]>([]);
   const [vehicleFilterId, setVehicleFilterId] = useState("");
   const [sort, setSort] = useState<"name" | "price-asc" | "price-desc">("name");
+  const [installationOffer, setInstallationOffer] = useState<{ productId: string; service: { id: string; name: string; price_cents: number } } | null>(null);
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -57,7 +59,7 @@ const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     const db = createBrowserSupabaseClient();
-    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,is_featured,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(id,make,model,model_year))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
+    db.from("catalog_products").select("id,slug,name,description,long_description,price_cents,is_featured,category:catalog_categories(name,slug),catalog_product_images(id,storage_path,alt_text,sort_order),product_vehicle_compatibility(vehicle:vehicle_catalog(id,make,model,model_year)),catalog_product_installation_options(installation_product:catalog_products!catalog_product_installation_options_installation_product_id_fkey(id,name,price_cents,active))").eq("active", true).order("name").limit(1000).then(async ({ data, error }) => {
       if (error) return setMessage("Services and upgrades are temporarily unavailable.");
       const signedProducts = await Promise.all((data ?? []).map(async (product) => ({
         ...product,
@@ -68,6 +70,10 @@ const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
         product_vehicle_compatibility: (product.product_vehicle_compatibility ?? []).map((compatibility) => ({
           ...compatibility,
           vehicle: Array.isArray(compatibility.vehicle) ? compatibility.vehicle[0] ?? null : compatibility.vehicle,
+        })),
+        catalog_product_installation_options: (product.catalog_product_installation_options ?? []).map((option) => ({
+          ...option,
+          installation_product: Array.isArray(option.installation_product) ? option.installation_product[0] ?? null : option.installation_product,
         })),
       })));
       setProducts(signedProducts as unknown as Product[]);
@@ -104,23 +110,47 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [closeProduct, expandedProductId]);
 
-  async function add(productId: string) {
+  async function addToCart(productId: string) {
     if (!isSupabaseConfigured) return setMessage("Services and upgrades require Supabase configuration.");
     const db = createBrowserSupabaseClient();
     const { data: auth } = await db.auth.getUser();
     if (!auth.user) {
       requestAccount("sign-up");
-      return;
+      return false;
     }
     let { data: cart } = await db.from("carts").select("id").eq("user_id", auth.user.id).eq("status", "active").maybeSingle();
     if (!cart) {
       const created = await db.from("carts").insert({ user_id: auth.user.id }).select("id").single();
-      if (created.error || !created.data) return setMessage("Could not create your cart.");
+      if (created.error || !created.data) { setMessage("Could not create your cart."); return false; }
       cart = created.data;
     }
     const { error } = await db.from("cart_items").upsert({ cart_id: cart.id, product_id: productId, quantity: 1 }, { onConflict: "cart_id,product_id" });
     setMessage(error ? error.message : "Added to your cart.");
     if (!error) window.dispatchEvent(new Event("volt-yard-cart-updated"));
+    return !error;
+  }
+
+  function installationFor(productId: string) {
+    const product = products.find((entry) => entry.id === productId);
+    return product?.catalog_product_installation_options.find((option) => option.installation_product?.active)?.installation_product ?? null;
+  }
+
+  async function add(productId: string) {
+    const added = await addToCart(productId);
+    if (!added) return;
+    const service = installationFor(productId);
+    if (service) setInstallationOffer({ productId, service });
+  }
+
+  function declineInstallation() {
+    setInstallationOffer(null);
+  }
+
+  async function acceptInstallation() {
+    if (!installationOffer) return;
+    const { service } = installationOffer;
+    setInstallationOffer(null);
+    await addToCart(service.id);
   }
 
   const sectionProducts = products.filter((product) => view === "all" || (view === "services" ? product.category?.slug === "services" : product.category?.slug !== "services"));
@@ -211,6 +241,17 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
       </article>;
     })}{!filteredProducts.length && !message && <p className="empty-copy">{normalizedQuery ? t("catalog.no_matches", "Nothing matches that search.") : vehicleFilterId ? t("catalog.no_vehicle_matches", "Nothing in this view is listed as compatible with that vehicle. Try All vehicles.") : <Copy k={`catalog.${view}.empty`} fallback={copy.empty} />}</p>}</section>
     {visibleProducts.length < filteredProducts.length && <p className="catalog-more"><button type="button" onClick={() => setVisibleCount((count) => count + 24)}>{t("catalog.show_more", "Show more")}</button></p>}
+    {installationOffer && <div className="modal-backdrop" role="presentation" onClick={declineInstallation}>
+      <section className="installation-offer" role="dialog" aria-modal="true" aria-labelledby="installation-offer-title" onClick={(event) => event.stopPropagation()}>
+        <h2 id="installation-offer-title">{t("catalog.installation_title", "Add professional installation?")}</h2>
+        <p>{installationOffer.service.name}</p>
+        <strong>{money(installationOffer.service.price_cents)}</strong>
+        <div className="installation-offer-actions">
+          <Button onClick={() => void acceptInstallation()}>{t("catalog.installation_accept", "Add installation")}</Button>
+          <button type="button" className="installation-offer-decline" onClick={declineInstallation}>{t("catalog.installation_decline", "No thanks")}</button>
+        </div>
+      </section>
+    </div>}
     {expandedProduct && <div className="modal-backdrop" role="presentation" onClick={closeProduct}>
       <section className="catalog-detail-dialog" id={`catalog-product-${expandedProduct.id}-details`} role="dialog" aria-modal="true" aria-labelledby={`catalog-product-${expandedProduct.id}-title`} onClick={(event) => event.stopPropagation()}>
         <button className="close" type="button" aria-label={t("catalog.close_details", "Close product details")} onClick={closeProduct}>×</button>
