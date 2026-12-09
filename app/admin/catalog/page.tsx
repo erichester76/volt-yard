@@ -32,6 +32,7 @@ type Product = {
   is_featured: boolean;
   required_capability_id: string | null;
   product_vehicle_compatibility: { vehicle_id: string }[];
+  catalog_product_installation_options: { installation_product_id: string }[];
 };
 type ProductImage = { id: string; storage_path: string; alt_text: string; sort_order: number; url?: string };
 type ItemForm = {
@@ -47,6 +48,7 @@ type ItemForm = {
   is_featured: boolean;
   required_capability_id: string;
   vehicle_ids: string[];
+  installation_product_ids: string[];
 };
 
 const blankItem = (): ItemForm => ({
@@ -62,6 +64,7 @@ const blankItem = (): ItemForm => ({
   is_featured: false,
   required_capability_id: "",
   vehicle_ids: [],
+  installation_product_ids: [],
 });
 const cents = (value: string) => Math.round(Number(value) * 100);
 const money = (value: number) =>
@@ -124,7 +127,7 @@ export default function AdminCatalogPage() {
       db
         .from("catalog_products")
         .select(
-          "id,name,slug,description,long_description,category_id,price_cents,installer_payout_cents,active,is_featured,required_capability_id,product_vehicle_compatibility(vehicle_id)",
+          "id,name,slug,description,long_description,category_id,price_cents,installer_payout_cents,active,is_featured,required_capability_id,product_vehicle_compatibility(vehicle_id),catalog_product_installation_options(installation_product_id)",
         )
         .order("name"),
     ]);
@@ -185,6 +188,9 @@ export default function AdminCatalogPage() {
       required_capability_id: product.required_capability_id ?? "",
       vehicle_ids: product.product_vehicle_compatibility.map(
         (row) => row.vehicle_id,
+      ),
+      installation_product_ids: (product.catalog_product_installation_options ?? []).map(
+        (row) => row.installation_product_id,
       ),
     });
     void loadImages(product.id);
@@ -289,6 +295,23 @@ export default function AdminCatalogPage() {
       if (error) return setMessage(error.message);
     }
     if (compatibilityError) return setMessage(compatibilityError.message);
+    const { error: installationError } = await db
+      .from("catalog_product_installation_options")
+      .delete()
+      .eq("product_id", result.data.id);
+    if (installationError) return setMessage(installationError.message);
+    if (item.installation_product_ids.length) {
+      const { error } = await db
+        .from("catalog_product_installation_options")
+        .insert(
+          item.installation_product_ids.map((installation_product_id, index) => ({
+            product_id: result.data!.id,
+            installation_product_id,
+            sort_order: index,
+          })),
+        );
+      if (error) return setMessage(error.message);
+    }
     setItem({ ...item, id: result.data.id });
     void loadImages(result.data.id);
     setMessage("Service or upgrade saved.");
@@ -550,6 +573,35 @@ export default function AdminCatalogPage() {
               ))}
             </div>
           </fieldset>
+          {item.id && (
+            <fieldset>
+              <legend>
+                Installation options{" "}
+                <small>Active services offered when this item is added to a cart.</small>
+              </legend>
+              <div className="vehicle-picker">
+                {products
+                  .filter((product) => product.id !== item.id && product.active && categories.find((entry) => entry.id === product.category_id)?.slug === "services")
+                  .map((service) => (
+                    <label key={service.id}>
+                      <input
+                        type="checkbox"
+                        checked={item.installation_product_ids.includes(service.id)}
+                        onChange={(event) =>
+                          setItem({
+                            ...item,
+                            installation_product_ids: event.target.checked
+                              ? [...item.installation_product_ids, service.id]
+                              : item.installation_product_ids.filter((id) => id !== service.id),
+                          })
+                        }
+                      />{" "}
+                      {service.name} ({money(service.price_cents)})
+                    </label>
+                  ))}
+              </div>
+            </fieldset>
+          )}
           <button>Save service or upgrade</button>
           {item.id && (
             <fieldset className="product-image-manager">
