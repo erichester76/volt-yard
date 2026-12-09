@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.2 - Migration history parity
+
+- Restores three migrations that the linked database had already applied but the repository was missing: `20261009000013_localize_public_interface`, `20261009000014_localize_catalog_section_intros`, and `20261124000000_set_imported_upgrade_vehicle_fits`. The first two were rebuilt from the statements recorded in `supabase_migrations`; the third restores the real body that an earlier placeholder had stood in for. Local and remote migration history now match, with no new migrations introduced.
+- Documents and tests the imported upgrade Tesla year limits from #93. The data was already live; this release adds the migration body, the catalog docs wording, and coverage asserting the documented year ranges.
+
 ## 1.0.1 - Storefront restoration
 
 - Restores the shared design system (`app/globals.css`) and a passing production build after three work-in-progress commits left `main` unable to compile.
