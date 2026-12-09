@@ -1,5 +1,12 @@
 # Release Notes
 
+## 1.0.5 - Cart experience
+
+- Reworks the cart into line cards with unit and line pricing, inline quantity steppers, per-line vehicle choice, and optimistic quantity/removal updates that resync from the database if a write fails.
+- Adds an order summary with subtotal, claimed gift credit, an estimated total after credit, and a note that member discounts are planned but not active.
+- Adds an authenticated `GET /api/gift-cards/balance` endpoint so the cart can show the signed-in recipient's remaining gift credit.
+- Replaces the bare empty line with a store-routing empty state that links back to services and upgrades.
+
 ## 1.0.4 - Vehicle per cart line
 
 - Cart lines now carry an optional vehicle. The cart sets it per line, the checkout API validates every line's vehicle against that product's compatibility list, and `create_checkout_order` snapshots the line's own vehicle onto the paid service request, falling back to the order-level vehicle when a line has none.
