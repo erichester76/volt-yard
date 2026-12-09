@@ -20,8 +20,10 @@ test("Black Friday and new-owner landings stay public and do not replace home", 
   assert.match(landing, /Send the gift link on a date/);
   assert.match(landing, /2026-12-25/);
   assert.match(landing, /not sent to the recipient at checkout/);
+  assert.match(landing, /Amped Up Network is where EV owners get better answers/);
   assert.match(landing, /any service or upgrade/);
   assert.match(landing, /giftMembershipDays/);
+  assert.doesNotMatch(landing, /book your appointment|automatically match|vehicle reviews|guaranteed appointment/i);
   assert.match(owner, /first day or your fifth year/);
   assert.match(owner, /entry to the Amped Up Network/);
   assert.match(owner, /You just got in/);

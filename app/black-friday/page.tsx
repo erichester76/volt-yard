@@ -54,6 +54,7 @@ export default function BlackFridayPage() {
       <div>
         <p className="eyebrow"><Copy k="gift.eyebrow" fallback="Black Friday" /></p>
         <h1 className="heading-primary"><Copy k="gift.title" fallback="Gift the network." /></h1>
+        <p><Copy k="gift.network" fallback="Amped Up Network is where EV owners get better answers, the right parts, and a specialist who works on these cars." /></p>
         <p><Copy k="gift.intro" fallback={`${giftMembershipDays} days of membership are included. Choose credit for any service or upgrade.`} /></p>
       </div>
       <form className="gift-offer-form" id="gift-form" onSubmit={buy}>

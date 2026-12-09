@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.0.8 - Gift landing definition
+
+- The Black Friday buyer page now says what Amped Up Network is before describing the 90-day membership and service or upgrade credit.
+
 ## 1.0.7 - PostGIS no longer exposed
 
 - Moves PostGIS from `public` to `extensions`, so the Data API no longer exposes `spatial_ref_sys`. Directory search results are unchanged.
