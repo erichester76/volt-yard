@@ -2,6 +2,7 @@
 
 import Link from "@/app/locale-link";
 import { requestAccount } from "@/lib/account-gate";
+import { recordItemView } from "@/lib/record-item-view";
 import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import {
   createBrowserSupabaseClient,
@@ -85,6 +86,7 @@ export default function TopicPage({
     if (error || !data) return setStatus("This topic is unavailable.");
     const loadedTopic = data as unknown as Topic;
     setTopic(loadedTopic);
+    void recordItemView(db, "topic", slug);
     const [postResult, authResult] = await Promise.all([
       db
         .from("community_posts")

@@ -1,5 +1,9 @@
 # Release Notes
 
+## 1.0.11 - Personalized home teasers
+
+- Signed-in visitors with a saved vehicle see compatible upgrades ahead of unrelated ones. Recently opened products, guides, and topics sink below items they have not opened. Visitors without a garage keep the featured-first order.
+
 ## 1.0.10 - New EV owner landing
 
 - Adds a public `/new-ev-owner` page for people who already have the car. It links only to resources, community, services, and upgrades that exist, and it does not claim reviews, scheduling, matching, or inspection booking.

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Copy } from "@/app/copy-edit";
 import { requestAccount } from "@/lib/account-gate";
 import { useLocale, useLocalizedContent } from "@/lib/localized-content";
+import { recordItemView } from "@/lib/record-item-view";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import { ActionLink, Button } from "@/app/page-primitives";
 
@@ -175,13 +176,17 @@ setFeaturedProducts(signedProducts.filter((p) => p.is_featured) as unknown as Pr
   function openProduct(product: Product) {
     setExpandedProductId(product.id);
     setSelectedImageId(product.catalog_product_images.find((image) => image.url)?.id ?? null);
+    if (isSupabaseConfigured) void recordItemView(createBrowserSupabaseClient(), "product", product.slug);
   }
 
   useEffect(() => {
     const slug = searchParams.get("product");
     if (!slug) return;
     const match = sectionProducts.find((product) => product.slug === slug);
-    if (match) setExpandedProductId(match.id);
+    if (match) {
+      setExpandedProductId(match.id);
+      if (isSupabaseConfigured) void recordItemView(createBrowserSupabaseClient(), "product", match.slug);
+    }
   }, [searchParams, sectionProducts]);
 
   return <main className="commerce wrap">
